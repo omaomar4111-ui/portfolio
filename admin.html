@@ -1160,14 +1160,15 @@
         ]);
         const existingShorts = new Map();
         shortsSnap.forEach(d => existingShorts.set(d.id, d.data()));
-        const existingLongFids = new Set();
+        const existingLongs = new Map();
         longsSnap.forEach(d => {
           const data = d.data();
-          existingLongFids.add(data.fileId || (d.id.startsWith('drv_') ? d.id.slice(4) : d.id));
+          const lfid = data.fileId || (d.id.startsWith('drv_') ? d.id.slice(4) : d.id);
+          existingLongs.set(lfid, { docId: d.id, data });
         });
 
         let batch = db.batch();
-        let ops = 0, created = 0, migrated = 0, skipped = 0, conflicts = 0;
+        let ops = 0, created = 0, migrated = 0, skipped = 0, longCleaned = 0;
         let featIdx = 1;
 
         for (let i = 0; i < catalog.length; i++) {
@@ -1176,11 +1177,11 @@
           const isFeat = featuredIds.has(fid);
           const fOrder = isFeat ? featIdx++ : 0;
 
-          if (existingLongFids.has(fid)) conflicts++;
-
           const canonicalExists = existingShorts.has(fid);
           const legacyId = 'drv_' + fid;
           const legacyData = existingShorts.get(legacyId);
+          const longDup = existingLongs.get(fid);
+          const legacyVis = (legacyData && (legacyData.visibility || legacyData.status)) || (longDup && (longDup.data.visibility || longDup.data.status)) || 'published';
 
           if (canonicalExists) {
             // Preserve all admin edits; only fill missing fields if any
@@ -1244,6 +1245,12 @@
             created++;
           }
 
+          if (longDup && longDup.docId.startsWith('drv_')) {
+            batch.delete(db.collection('longVideos').doc(longDup.docId));
+            ops++;
+            longCleaned++;
+          }
+
           if (ops >= 400) {
             await batch.commit();
             batch = db.batch();
@@ -1251,7 +1258,7 @@
           }
         }
         if (ops > 0) await batch.commit();
-        toast(`اكتمل الترحيل الآمن: جديد (${created}) • مدمج (${migrated}) • محفوظ بدون تغيير (${skipped}) • تعارضات longVideos (${conflicts})`);
+        toast(`اكتمل الترحيل الآمن: جديد (${created}) • مدمج (${migrated}) • محفوظ (${skipped}) • تنظيف مكرر longVideos (${longCleaned})`);
       } catch (e) {
         toast('فشل الترحيل: ' + e.message, true);
       }
