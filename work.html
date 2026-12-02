@@ -1521,7 +1521,10 @@ window.filterVideosByCategory = function(catalog, cat) {
   const base = (catalog && catalog.length) ? catalog : (window.ALL_PORTFOLIO_VIDEOS || INITIAL_GYM_VIDEOS);
   if (!cat || cat === 'all') return base;
   if (cat === 'featured') {
-    const feat = base.filter(v => window.FEATURED_SET.has(v.id || v.fileId));
+    const hasDbFeatured = base.some(v => typeof v.isFeatured === 'boolean');
+    const feat = hasDbFeatured
+      ? base.filter(v => v.isFeatured === true).sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
+      : base.filter(v => window.FEATURED_SET.has(v.id || v.fileId));
     return feat.length ? feat : base.slice(0, 25);
   }
   return base.filter(v => {
@@ -1877,8 +1880,10 @@ function startFirestoreSync() {
   }
 
   // 2. Short Videos (Carousel) listener
-  db.collection('shortVideos').onSnapshot(snap => {
-    if (!snap.empty) {
+  let shortsSyncedOnce = false;
+  db.collection('shortVideos').where('visibility', '==', 'published').onSnapshot(snap => {
+    if (!snap.empty || shortsSyncedOnce) {
+      shortsSyncedOnce = true;
       fsShorts = [];
       snap.forEach(d => {
         const v = d.data();
@@ -1895,15 +1900,19 @@ function startFirestoreSync() {
           src: v.videoUrl || (fid ? `https://drive.google.com/file/d/${fid}/preview` : ''),
           videoUrl: v.videoUrl || (fid ? `https://drive.google.com/file/d/${fid}/preview` : ''),
           hue: 180 + (fsShorts.length * 13) % 170,
+          isFeatured: Boolean(v.isFeatured),
+          featuredOrder: Number(v.featuredOrder || 0),
+          sortOrder: Number(v.sortOrder || v.order || 0),
           createdAt: v.createdAt
         });
       });
+      fsShorts.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
       updateCatalogFromFirestore();
     }
   }, err => console.warn('Firestore shortVideos listen notice:', err.message));
 
   // 3. Long Videos (Films) listener
-  db.collection('longVideos').onSnapshot(snap => {
+  db.collection('longVideos').where('visibility', '==', 'published').onSnapshot(snap => {
     if (!snap.empty) {
       fsLongs = [];
       snap.forEach(d => {

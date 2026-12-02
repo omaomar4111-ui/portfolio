@@ -9,14 +9,14 @@ service cloud.firestore {
              request.auth.token.email_verified == true;
     }
 
-    // Public videos collections: Read is public, write is strictly admin
+    // Public videos collections: Visitors can only read published videos; Admin can read all states & write
     match /shortVideos/{videoId} {
-      allow read: if true;
+      allow read: if resource.data.visibility == 'published' || isAdmin();
       allow write: if isAdmin();
     }
 
     match /longVideos/{videoId} {
-      allow read: if true;
+      allow read: if resource.data.visibility == 'published' || isAdmin();
       allow write: if isAdmin();
     }
 

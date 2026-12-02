@@ -1,2070 +1,1234 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة التحكم — إدارة البورتفوليو</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة إدارة البورتفوليو — Media Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0c0d11; --surface: #15161b; --surface2: #1c1e25;
-      --fg: #ece8e1; --muted: #9b978f; --line: #2b2c32;
-      --accent: #f2a541; --danger: #e5484d; --success: #30a46c;
-      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-      --font-body: 'DM Sans', system-ui, sans-serif;
-      --font-mono: 'DM Mono', monospace;
+      --bg: #0e0f14;
+      --surface: #15171e;
+      --card: #1b1e28;
+      --border: #2a2e3d;
+      --fg: #f3f1ed;
+      --muted: #9b9993;
+      --accent: #f08a24;
+      --accent-hover: #f79b3e;
+      --danger: #e5484d;
+      --success: #30a46c;
+      --warning: #eab308;
+      --info: #3b82f6;
+      --font-sans: 'Cairo', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg); color: var(--fg); font-family: var(--font-body);
-      min-height: 100vh; padding: 0 24px 48px; line-height: 1.5;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100vh;
     }
-    a { color: inherit; text-decoration: none; }
-    .mono { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-    button { font-family: inherit; cursor: pointer; }
-    input, textarea, select {
-      font-family: inherit; font-size: 14px;
-      width: 100%; padding: 10px 14px;
-      background: var(--surface2); color: var(--fg);
-      border: 1px solid var(--line); border-radius: 8px;
-      outline: none; transition: border-color .2s;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 90px; }
-    label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
-    .field { margin-bottom: 16px; }
-    .btn {
-      padding: 10px 20px; border-radius: 8px; border: none;
-      font-weight: 600; font-size: 14px;
-      background: var(--accent); color: #17120a; transition: filter .2s;
-    }
-    .btn:hover { filter: brightness(1.1); }
-    .btn.secondary { background: var(--surface2); color: var(--fg); border: 1px solid var(--line); }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    a { color: var(--accent); text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
 
     /* Login */
-    .login-wrap {
-      max-width: 400px; margin: 80px auto;
-      background: var(--surface); padding: 36px 32px;
-      border-radius: 16px; border: 1px solid var(--line);
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
-    .login-wrap h1 { font-family: var(--font-display); margin-bottom: 8px; font-size: 1.6rem; }
-    .login-wrap p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .login-card h1 { font-size: 24px; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    /* Form */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; font-size: 14px; outline: none; transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .field textarea { min-height: 80px; resize: vertical; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--accent); color: #17120a; font-weight: 700; font-size: 14px;
+      padding: 10px 18px; border: none; border-radius: 10px; cursor: pointer; transition: .2s;
+    }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn.secondary { background: var(--card); color: var(--fg); border: 1px solid var(--border); }
+    .btn.secondary:hover { border-color: var(--accent); }
+    .btn.danger { background: rgba(229,72,77,0.15); color: var(--danger); border: 1px solid rgba(229,72,77,0.3); }
+    .btn.danger:hover { background: var(--danger); color: #fff; }
+    .btn.success { background: rgba(48,164,108,0.15); color: var(--success); border: 1px solid rgba(48,164,108,0.3); }
+    .btn.success:hover { background: var(--success); color: #fff; }
+    .btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .btn.full { width: 100%; }
+
+    .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 20px; }
 
     /* Dashboard */
-    .dash { max-width: 1080px; margin: 0 auto; }
-    .dash-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 24px 0; border-bottom: 1px solid var(--line);
-      flex-wrap: wrap; gap: 12px;
+    .dash { display: none; max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
     }
-    .dash-head h1 { font-family: var(--font-display); font-size: 1.4rem; }
-    .tabs { display: flex; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
-    .tab {
-      padding: 10px 18px; border-radius: 8px; background: var(--surface);
-      border: 1px solid var(--line); font-size: 14px; color: var(--muted);
-      transition: background .2s, color .2s;
-    }
-    .tab.active { background: var(--accent); color: #17120a; border-color: var(--accent); font-weight: 600; }
+    .topbar h1 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+    .topbar .badge { font-family: var(--font-mono); font-size: 11px; background: rgba(240,138,36,0.15); color: var(--accent); padding: 3px 10px; border-radius: 999px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px; overflow-x: auto; }
+    .tab {
+      background: transparent; border: none; color: var(--muted); font-size: 14px; font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: .2s;
+    }
+    .tab:hover { color: var(--fg); background: var(--surface); }
+    .tab.active { background: var(--accent); color: #17120a; }
     .panel { display: none; }
     .panel.active { display: block; }
 
     .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 12px; padding: 24px; margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px; margin-bottom: 20px;
     }
-    .card h2 { font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card h2 { font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 
-    .preview {
-      width: 100px; height: 125px; object-fit: cover;
-      border-radius: 8px; border: 1px solid var(--line); margin-top: 8px;
+    /* Stats Bar */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; text-align: center;
+    }
+    .stat-box .num { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Filters & Bulk Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 16px;
+    }
+    .filter-bar input, .filter-bar select {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; font-size: 13px; outline: none;
+    }
+    .filter-bar input { flex: 1; min-width: 200px; }
+    .bulk-bar {
+      display: none; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: rgba(240,138,36,0.1); border: 1px solid rgba(240,138,36,0.35);
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+    }
+    .bulk-bar.show { display: flex; }
+
+    /* Media Manager Grid / List */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .media-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; transition: border-color .2s;
+    }
+    .media-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .media-card-top { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+    .media-thumb {
+      width: 82px; height: 110px; border-radius: 8px; object-fit: cover;
+      background: #090a0f; flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .media-info { flex: 1; min-width: 0; }
+    .media-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .media-meta { font-size: 11px; color: var(--muted); font-family: var(--font-mono); display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pill { font-size: 10px; font-family: var(--font-mono); padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+    .pill.pub { background: rgba(48,164,108,0.18); color: var(--success); }
+    .pill.hid { background: rgba(155,153,147,0.18); color: var(--muted); }
+    .pill.dft { background: rgba(234,179,8,0.18); color: var(--warning); }
+    .pill.arc { background: rgba(229,72,77,0.18); color: var(--danger); }
+    .pill.feat { background: rgba(240,138,36,0.2); color: var(--accent); }
+    .pill.src { background: rgba(59,130,246,0.15); color: var(--info); }
+
+    .media-actions {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px;
+      background: rgba(0,0,0,0.2); border-top: 1px solid var(--border);
     }
 
-    .video-row {
-      display: grid; grid-template-columns: 80px 1fr auto; gap: 16px;
-      align-items: center; padding: 12px 16px;
-      background: var(--surface2); border-radius: 8px; margin-bottom: 8px;
-      border: 1px solid transparent; transition: border-color .2s;
+    /* Drive Import Grid */
+    .import-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+    .import-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .video-row:hover { border-color: var(--line); }
-    .video-row img {
-      width: 80px; height: 45px; border-radius: 6px;
-      object-fit: cover; background: #000;
-    }
-    .video-row .info h3 { font-size: 14px; margin-bottom: 2px; }
-    .video-row .actions { display: flex; gap: 6px; }
-    .video-row .actions button { padding: 6px 12px; font-size: 12px; }
+    .import-card.is-existing { opacity: 0.75; border-style: dashed; }
 
     /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 1000; place-items: center; padding: 20px; backdrop-filter: blur(4px);
+    }
+    .modal-bg.open { display: grid; }
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,.8);
-      display: none; align-items: center; justify-content: center;
-      z-index: 100; padding: 20px; overflow-y: auto;
+      width: 100%; max-width: 620px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; max-height: 92vh; overflow-y: auto;
     }
-    .modal.open { display: flex; }
-    .modal-content {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 16px; padding: 28px; max-width: 520px; width: 100%;
-      max-height: 90vh; overflow-y: auto;
-    }
-    .modal-content h2 { font-family: var(--font-display); margin-bottom: 20px; font-size: 1.3rem; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-head h3 { font-size: 18px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
 
-    .progress {
-      height: 6px; background: var(--surface2); border-radius: 3px;
-      overflow: hidden; margin-top: 8px; display: none;
-    }
-    .progress.active { display: block; }
-    .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-
+    /* Toast */
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: var(--success); color: #fff; padding: 12px 24px;
-      border-radius: 8px; font-size: 14px; font-weight: 600;
-      opacity: 0; transition: opacity .3s; z-index: 200; pointer-events: none;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      position: fixed; bottom: 24px; left: 24px; background: var(--surface);
+      border: 1px solid var(--success); color: var(--fg); padding: 12px 20px;
+      border-radius: 10px; font-size: 14px; font-weight: 600; z-index: 2000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: none;
     }
-    .toast.show { opacity: 1; }
-    .toast.error { background: var(--danger); }
+    .toast.err { border-color: var(--danger); }
+    .toast.show { display: block; }
 
-    .config-warning {
-      background: rgba(229, 72, 77, 0.15); border: 1px solid var(--danger);
-      color: #ff9d9d; padding: 14px; border-radius: 8px; margin-bottom: 16px;
-      font-size: 13px; line-height: 1.5;
-    }
-    #loading { text-align: center; padding: 40px; color: var(--muted); }
-    .empty { text-align: center; padding: 40px; color: var(--muted); font-size: .95rem; }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
-  <!-- شاشة تسجيل الدخول -->
-  <div id="loginView" style="display:none">
-    <div class="login-wrap">
-      <div id="loginConfigWarn" class="config-warning" style="display:none">
-        ⚠️ تنبيه: لم يتم تعديل <code>firebase-config.js</code> بعد. يرجى وضع مفاتيح Firebase أولاً ليعمل تسجيل الدخول.
-      </div>
-      <h1>لوحة التحكم</h1>
-      <p>سجّل الدخول بحساب الأدمن لإدارة محتوى البورتفوليو</p>
+
+  <!-- Login View -->
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <h1>لوحة إدارة البورتفوليو</h1>
+      <p>سجّل الدخول بحساب الأدمن الموثق لإدارة الفيديوهات</p>
       <div class="field">
         <label>البريد الإلكتروني</label>
-        <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="email">
+        <input type="email" id="loginEmail" placeholder="example@gmail.com" autocomplete="email">
       </div>
       <div class="field">
         <label>كلمة المرور</label>
         <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
       </div>
-      
-      <button class="btn" id="loginBtn" style="width:100%">تسجيل الدخول</button>
-      <p id="loginErr" style="color:var(--danger);margin-top:12px;font-size:13px;text-align:center"></p>
+      <button class="btn full" id="loginBtn">تسجيل الدخول</button>
+      <div class="error-msg" id="loginErr"></div>
     </div>
   </div>
 
-  <!-- لوحة التحكم -->
-  <div id="dashView" class="dash" style="display:none">
-    <div class="dash-head">
-      <h1>لوحة التحكم — إدارة البورتفوليو</h1>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <button class="btn" id="headerSaveBtn" style="background:#22c55e;color:#fff;font-weight:700;border:none;">💾 حفظ ونشر في الموقع</button>
-        <a href="index.html" target="_blank" class="btn secondary">عرض الموقع ↗</a>
-        <button class="btn danger" id="logoutBtn">تسجيل خروج</button>
+  <!-- Dashboard View -->
+  <div class="dash" id="dashView">
+    <div class="topbar">
+      <div>
+        <h1>🎬 Media Manager <span class="badge">Firestore Authoritative</span></h1>
+        <span style="font-size:12px;color:var(--muted)" id="adminEmailBadge"></span>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" target="_blank" class="btn secondary sm">معاينة الموقع ↗</a>
+        <button class="btn danger sm" id="logoutBtn">تسجيل خروج</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="settings">بيانات الموقع</button>
-      <button class="tab" data-tab="shorts">فيديوهات قصيرة (9:16)</button>
-      <button class="tab" data-tab="longs">فيديوهات طويلة (16:9)</button>
-      <button class="tab" data-tab="gdrive">📁 سحب من Google Drive</button>
-      <button class="tab" data-tab="bulk">⚡ استيراد روابط جماعية</button>
+      <button class="tab active" data-tab="media">🎥 إدارة الفيديوهات</button>
+      <button class="tab" data-tab="drive">☁️ استيراد Google Drive</button>
+      <button class="tab" data-tab="featured">⭐ الأعمال المميزة (Best Work)</button>
+      <button class="tab" data-tab="settings">⚙️ إعدادات الموقع</button>
     </div>
 
-    <!-- الإعدادات -->
-    <div class="panel active" id="panel-settings">
-      <div class="card">
-        <h2>البيانات الأساسية ومعلومات التواصل</h2>
-        <div class="grid-2">
-          <div class="field">
-            <label>الاسم الكامل</label>
-            <input type="text" id="setName" placeholder="عمر أحمد">
+    <!-- PANEL 1: MEDIA MANAGER -->
+    <div class="panel active" id="panel-media">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-box"><div class="num" id="stTotal">0</div><div class="lbl">إجمالي الفيديوهات</div></div>
+        <div class="stat-box"><div class="num" id="stPub" style="color:var(--success)">0</div><div class="lbl">منشور</div></div>
+        <div class="stat-box"><div class="num" id="stHid" style="color:var(--muted)">0</div><div class="lbl">مخفي</div></div>
+        <div class="stat-box"><div class="num" id="stDft" style="color:var(--warning)">0</div><div class="lbl">مسودة</div></div>
+        <div class="stat-box"><div class="num" id="stArc" style="color:var(--danger)">0</div><div class="lbl">مؤرشف</div></div>
+        <div class="stat-box"><div class="num" id="stFeat">0</div><div class="lbl">مميز (Best Work)</div></div>
+        <div class="stat-box"><div class="num" id="stShort" style="color:var(--info)">0</div><div class="lbl">Shorts (9:16)</div></div>
+        <div class="stat-box"><div class="num" id="stLong" style="color:var(--info)">0</div><div class="lbl">Long-form (16:9)</div></div>
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn sm" id="addManualBtn">+ إضافة فيديو يدوياً</button>
+            <button class="btn secondary sm" id="migrateCatalogBtn">📦 ترحيل الكتالوج الحالي (217) إلى Firestore</button>
           </div>
-          <div class="field">
-            <label>المسمى الوظيفي</label>
-            <input type="text" id="setTitle" placeholder="محرر فيديو ومونتير محترف">
+          <span class="mono" style="font-size:12px;color:var(--muted)" id="filterCountLabel">0 نتيجة</span>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="fSearch" placeholder="ابحث بالعنوان أو Drive File ID...">
+          <select id="fSection">
+            <option value="all">كل الأنواع (Shorts & Long)</option>
+            <option value="short">Shorts (9:16)</option>
+            <option value="long">Long-form (16:9)</option>
+          </select>
+          <select id="fCategory">
+            <option value="all">كل التصنيفات</option>
+          </select>
+          <select id="fVisibility">
+            <option value="all">كل الحالات</option>
+            <option value="published">منشور (Published)</option>
+            <option value="hidden">مخفي (Hidden)</option>
+            <option value="draft">مسودة (Draft)</option>
+            <option value="archived">مؤرشف (Archived)</option>
+          </select>
+          <select id="fFeatured">
+            <option value="all">الكل (مميز وغير مميز)</option>
+            <option value="featured">المميز فقط ⭐</option>
+            <option value="not_featured">غير المميز</option>
+          </select>
+          <select id="fSource">
+            <option value="all">كل المصادر</option>
+            <option value="google_drive">Google Drive</option>
+            <option value="firebase_storage">Firebase Storage</option>
+            <option value="manual">إدخال يدوي</option>
+          </select>
+        </div>
+
+        <div class="bulk-bar" id="bulkBar">
+          <div>
+            <strong id="bulkCount">0</strong> فيديو محدد
+            <button class="btn secondary sm" id="selectAllVisibleBtn" style="margin-right:8px;">تحديد الكل</button>
+            <button class="btn secondary sm" id="deselectAllBtn">إلغاء التحديد</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn success sm" onclick="bulkAction('published')">نشر المحدد</button>
+            <button class="btn secondary sm" onclick="bulkAction('hidden')">إخفاء المحدد</button>
+            <button class="btn secondary sm" onclick="bulkAction('draft')">تحويل لمسودة</button>
+            <button class="btn danger sm" onclick="bulkAction('archived')">أرشفة المحدد</button>
+            <button class="btn danger sm" onclick="bulkPermanentDelete()">حذف نهائي للمحدد</button>
           </div>
         </div>
-        <div class="field">
-          <label>نبذة مهنية (Bio)</label>
-          <textarea id="setBio" placeholder="اكتب نبذة مختصرة وجذابة عن خبرتك ومجالك..."></textarea>
-        </div>
-        <div class="field">
-          <label>الصورة الشخصية (تظهر في الواجهة)</label>
-          <input type="file" id="setProfileFile" accept="image/*">
-          <div class="progress" id="setProfileProgress"><i></i></div>
-          <img id="setProfilePreview" class="preview" style="display:none" alt="معاينة الصورة">
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>رقم الهاتف</label>
-            <input type="text" id="setPhone" placeholder="01144826641">
-          </div>
-          <div class="field">
-            <label>واتساب (بالكود الدولي بدون + أو أصفار إضافية)</label>
-            <input type="text" id="setWhatsapp" placeholder="201144826641">
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>البريد الإلكتروني للعمل</label>
-            <input type="email" id="setEmail" placeholder="omaomar4111@gmail.com">
-          </div>
-          <div class="field">
-            <label>حساب إنستغرام (اسم المستخدم فقط)</label>
-            <input type="text" id="setInstagram" placeholder="your_handle">
-          </div>
-        </div>
-        <div class="field">
-          <label>قناة يوتيوب (الرابط الكامل أو اسم المستخدم)</label>
-          <input type="text" id="setYoutube" placeholder="https://youtube.com/@channel">
-        </div>
-        <button class="btn" id="saveSettings">حفظ التغييرات</button>
+
+        <div id="mediaGrid" class="media-grid"></div>
       </div>
     </div>
 
-    <!-- فيديوهات قصيرة -->
-    <div class="panel" id="panel-shorts">
+    <!-- PANEL 2: GOOGLE DRIVE IMPORTER -->
+    <div class="panel" id="panel-drive">
+      <!-- Single Drive Link -->
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-          <h2 style="margin:0">قائمة الفيديوهات القصيرة (Reels / Shorts / TikTok)</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button class="btn" id="addShort">+ إضافة فيديو قصير</button>
-          <button class="btn" id="saveShortsTabBtn" style="background:#22c55e;color:#fff;font-weight:700;border:none;">💾 حفظ ونشر في الموقع</button>
+        <h2>🔗 A. إضافة فيديو واحد من رابط Google Drive</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>رابط الفيديو على Google Drive أو File ID</label>
+            <input type="text" id="singleDriveUrl" placeholder="https://drive.google.com/file/d/FILE_ID/view" style="direction:ltr">
+          </div>
+          <div class="field">
+            <label>Google Drive API Key (اختياري لجلب الاسم والمدة تلقائياً)</label>
+            <input type="text" id="driveApiKey" placeholder="AIzaSy..." style="direction:ltr">
+          </div>
         </div>
-        <button class="btn secondary" id="resetShortsBtn" style="font-size:12px;">🔄 استعادة فيديوهات Drive (24 فيديو)</button>
-        </div>
-        <div id="shortsList"><div class="loading-state">جاري التحميل…</div></div>
+        <button class="btn" id="fetchSingleDriveBtn">جلب بيانات الفيديو للمعاينة والتعديل</button>
       </div>
-    </div>
 
-    <!-- فيديوهات طويلة -->
-    <div class="panel" id="panel-longs">
+      <!-- Folder Importer -->
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-          <h2 style="margin:0">قائمة الفيديوهات الطويلة (أفلام، بودكاست، وثائقي)</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button class="btn" id="addLong">+ إضافة فيديو طويل</button>
-          <button class="btn" id="saveLongsTabBtn" style="background:#22c55e;color:#fff;font-weight:700;border:none;">💾 حفظ ونشر في الموقع</button>
-        </div>
-        <button class="btn secondary" id="resetLongsBtn" style="font-size:12px;">🔄 استعادة فيديوهات Drive (22 فيديو)</button>
-        </div>
-        <div id="longsList"><div class="loading-state">جاري التحميل…</div></div>
-      </div>
-    </div>
-
-    <!-- سحب من Google Drive -->
-    <div class="panel" id="panel-gdrive">
-      <div id="driveSyncSection" class="card" style="border: 1px solid var(--accent); background: linear-gradient(180deg, rgba(242,165,65,0.06) 0%, var(--surface) 100%);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-          <h2 style="margin:0;color:var(--accent)">سحب الفيديوهات من Google Drive إلى الموقع</h2>
-          <span class="mono" style="background:var(--accent);color:#17120a;padding:3px 10px;border-radius:6px;font-weight:700">مزامنة سحابية وبث مباشر</span>
-        </div>
-        
-        <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:14px">
-          ضع رابط مجلد Google Drive العام (Public) لجلب الفيديوهات مع شريط تقدم مباشر، مؤشر سرعة حية، وفحص جودة البث، ثم حفظها في قاعدة بيانات الموقع!
+        <h2>📁 B. استيراد مجلد Google Drive كامل (مع Pagination)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+          يجلب جميع ملفات الفيديو من المجلد باستخدام Google Drive API v3 مع دعم <code>nextPageToken</code> لأكثر من 100 ملف، ويمنع التكرار باستخدام File ID.
         </p>
-
-        <!-- صندوق توضيح علاقة GitHub بـ Firebase لراحة بال المستخدم -->
-        <div style="background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.25);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.7;">
-          <div style="font-weight:700;color:#60a5fa;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
-            <span>💡</span> معلومة هامة: كيف تظهر الفيديوهات في موقعك فوراً دون الحاجة لـ GitHub؟
-          </div>
-          <div style="color:#d4d4d8;">
-            • <b>سحابة Firebase:</b> عند سحب أو حفظ الفيديوهات هنا، فإنها تُحفظ فوراً في قاعدة بيانات Google Firebase السحابية وتظهر لجميع زوار موقعك في ثوانٍ معدودة دون انتظار.<br>
-            • <b>مستودع GitHub:</b> يحتفظ بالأكواد وملفات التصميم. الموقع الحي يقرأ من السحابة مباشرة. وإن كنت ترغب في حفظ نسخة مطابقة داخل كود GitHub، وفرنا لك زراً لتنزيل ملف <code>videos.js</code> المحدث بنقرة واحدة!
-          </div>
-          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
-            <button type="button" class="btn secondary" id="exportVideosJsBtn" style="font-size:12px;padding:6px 14px;">📥 تنزيل ملف videos.js لمستودع GitHub</button>
-            <button type="button" class="btn secondary" id="copyVideosJsBtn" style="font-size:12px;padding:6px 14px;">📋 نسخ كود الفيديوهات الاحتياطي</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label style="font-weight:600;color:var(--fg)">رابط مجلد Google Drive العام (Public):</label>
-          <input type="text" id="driveFolderUrl" value="https://drive.google.com/drive/folders/1bqvF1DO2spxip8HuldHFXSbEMIXX2JOM?usp=sharing" placeholder="https://drive.google.com/drive/folders/..." style="direction:ltr;font-family:monospace;font-size:14px">
-        </div>
-
-        <div class="field" style="margin-top:-6px;margin-bottom:14px;">
-          <label style="font-size:13px;color:var(--muted)">مفتاح Google Drive API v3 (اختياري - للاستخراج المباشر):</label>
-          <input type="text" id="gdriveApiKey" placeholder="AIzaSy... (اختياري - يمكنك تركه فارغاً وسيتم الجلب تلقائياً)" style="direction:ltr;font-family:monospace;font-size:13px">
-          <small style="color:var(--muted);font-size:11px;display:block;margin-top:4px">
-            💡 ملاحظة: النظام مزود بمحرك استخراج ذكي يتكفل بجلب الفيديوهات والصور المصغرة تلقائياً حتى بدون إدخال المفتاح.
-          </small>
-        </div>
-
-        <input type="hidden" id="gdriveFolderInput" value="https://drive.google.com/drive/folders/1bqvF1DO2spxip8HuldHFXSbEMIXX2JOM?usp=sharing">
-
         <div class="grid-2">
           <div class="field">
-            <label>إلى أي قسم تريد إضافة الفيديوهات؟</label>
-            <select id="gdriveTarget">
-              <option value="auto" selected>توزيع ذكي (أول 24 فيديو قصير Shorts في الكاروسيل والباقي في الأفلام)</option>
-              <option value="shortVideos">كل الفيديوهات في الكاروسيل (فيديوهات قصيرة 9:16)</option>
-              <option value="longVideos">كل الفيديوهات في الأفلام (فيديوهات طويلة 16:9)</option>
-            </select>
+            <label>رابط مجلد Google Drive</label>
+            <input type="text" id="folderDriveUrl" placeholder="https://drive.google.com/drive/folders/FOLDER_ID" style="direction:ltr">
           </div>
           <div class="field">
-            <label>التصنيف المكتوب على الفيديوهات (Category):</label>
-            <input type="text" id="gdriveCategory" value="جيم ورياضة (Gym & Fitness)" placeholder="مثال: جيم ورياضة / إعلانات تجارية / ريلز">
+            <label>التصنيف الافتراضي للملفات المستوردة</label>
+            <input type="text" id="folderDefaultCat" value="Gym & Fitness" placeholder="مثال: Medical / Commercials">
           </div>
         </div>
-
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="btn" id="fetchDriveBtn" style="font-size:15px;padding:12px 26px;background:var(--accent);color:#17120a;font-weight:700;">📥 جلب ومعاينة الفيديوهات مع شريط التقدم</button>
-          <button type="button" class="btn" id="seedAllToFirestoreBtn" style="font-size:14px;background:#2563eb;color:#fff;font-weight:700;border:none;">⚡ رفع وحفظ الـ 46 فيديو في السحابة فوراً</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" id="fetchFolderBtn">جلب ملفات المجلد</button>
+          <span id="folderStatus" class="mono" style="font-size:12px;color:var(--muted)"></span>
         </div>
 
-        <div id="previewContainer" style="display: none; margin-top: 24px;">
-          <div style="display: flex; gap: 10px; margin-bottom: 16px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn secondary" id="selectAllBtn">✓ تحديد الكل</button>
-            <button type="button" class="btn secondary" id="deselectAllBtn">✕ إلغاء التحديد</button>
-            <button type="button" class="btn" id="saveSelectedBtn" style="background: #30a46c; color: white; font-weight:700; padding:10px 22px; cursor:pointer;">💾 حفظ الفيديوهات المحددة في الموقع</button>
-            <span id="selectedCountBadge" style="font-size:13px; color:var(--muted); margin-right:auto;"></span>
+        <div id="folderErrors" class="error-msg"></div>
+
+        <!-- Import Selection Grid -->
+        <div id="importControls" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn secondary sm" id="impSelectAll">تحديد الكل</button>
+              <button class="btn secondary sm" id="impDeselectAll">إلغاء التحديد</button>
+              <button class="btn secondary sm" id="impSelectNew">تحديد الجديد فقط</button>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-right:8px;">
+                <input type="checkbox" id="impUpdateExisting"> تحديث بيانات الملفات الموجودة مسبقاً
+              </label>
+            </div>
+            <button class="btn success" id="impSaveSelectedBtn">حفظ المحدد في Firestore (<span id="impSelectedCount">0</span>)</button>
           </div>
-          <div id="videosGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 15px;">
-            <!-- سيتم توليد كروت المعاينة هنا -->
-          </div>
-          <div style="margin-top:20px;text-align:center;">
-            <button type="button" class="btn" id="saveSelectedBtnBottom" style="background: #30a46c; color: white; font-weight:700; padding:12px 28px; font-size:15px; width:100%; border:none; cursor:pointer; box-shadow:0 4px 14px rgba(48,164,108,0.35);">💾 تأكيد حفظ الفيديوهات المحددة في الموقع الآن ✓</button>
-          </div>
+          <div id="impProgress" class="mono" style="font-size:12px;color:var(--accent);margin-bottom:10px;"></div>
+          <div id="importGrid" class="import-grid"></div>
         </div>
       </div>
     </div>
 
-    <!-- استيراد جماعي -->
-    <div class="panel" id="panel-bulk">
+    <!-- PANEL 3: FEATURED / BEST WORK -->
+    <div class="panel" id="panel-featured">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-          <h2 style="margin:0">⚡ استيراد روابط الفيديوهات دفعة واحدة (Bulk Import)</h2>
-          <span class="mono" style="color:var(--accent);font-size:12px">يدعم حتى 500 رابط مرة واحدة</span>
-        </div>
-        <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:20px">
-          الصق روابط يوتيوب (Shorts أو فيديوهات عادية). سيقوم النظام <strong>تلقائياً</strong> باستخراج الصور المصغرة (Thumbnails) بدقة عالية، وتحديد نوع الفيديو (قصير أو طويل)، وحفظهم جميعاً في ثوانٍ معدودة!
+        <h2>⭐ إدارة وترتيب الأعمال المميزة (Best Work)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+          هذا الترتيب ينعكس مباشرة على تبويب <strong>★ Best Work</strong> في الموقع العام (بدون أي قائمة ثابتة في الكود).
         </p>
+        <div id="featuredList" class="media-grid"></div>
+      </div>
+    </div>
 
+    <!-- PANEL 4: SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <h2>⚙️ إعدادات الموقع والملف الشخصي</h2>
         <div class="grid-2">
-          <div class="field">
-            <label>نوع الفيديو المستهدف</label>
-            <select id="bulkTarget">
-              <option value="auto">تحديد تلقائي (حسب الرابط: shorts ➔ قصير، عادي ➔ طويل)</option>
-              <option value="shortVideos">فيديوهات قصيرة (Reels / Shorts / TikTok 9:16)</option>
-              <option value="longVideos">فيديوهات طويلة (YouTube 16:9)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>التصنيف الافتراضي (Niche / Category)</label>
-            <select id="bulkCategory">
-              <option value="جيم ورياضة (Fitness & Gym)">🏋️‍♂️ جيم ورياضة (Fitness & Gym)</option>
-              <option value="ريلز سريعة (Reels & Shorts)">⚡ ريلز سريعة (Reels & Shorts)</option>
-              <option value="إعلانات تجارية (Commercials)">🎬 إعلانات تجارية وماركات</option>
-              <option value="بودكاست ومقابلات (Podcasts)">🎙️ بودكاست ومقابلات</option>
-              <option value="موشن جرافيكس (Motion)">🎨 موشن جرافيكس وعناوين</option>
-              <option value="عام">📁 عام</option>
-            </select>
-          </div>
+          <div class="field"><label>الاسم المعروض</label><input type="text" id="setName"></div>
+          <div class="field"><label>المسمى الوظيفي</label><input type="text" id="setTitle"></div>
         </div>
-
-        <div class="field">
-          <label>الصق الروابط هنا (رابط في كل سطر) — أو بصيغة: <code>العنوان | الرابط | المدة</code></label>
-          <textarea id="bulkInput" style="min-height:220px;direction:ltr;font-family:monospace;font-size:13px" placeholder="https://www.youtube.com/shorts/5v2b6s...
-https://www.youtube.com/shorts/dK91p...
-تمرين ظهر حديد | https://www.youtube.com/shorts/xY72k... | 0:35
-https://www.youtube.com/watch?v=kY31..."></textarea>
+        <div class="field"><label>النبذة التعريفية (Bio)</label><textarea id="setBio"></textarea></div>
+        <div class="grid-2">
+          <div class="field"><label>رقم الهاتف</label><input type="text" id="setPhone"></div>
+          <div class="field"><label>رقم واتساب (بالكود الدولي)</label><input type="text" id="setWhatsapp"></div>
         </div>
-
-        <div class="field">
-          <label>أو ارفع ملف نصي يحتوي على الروابط (.txt أو .csv)</label>
-          <input type="file" id="bulkFile" accept=".txt,.csv">
+        <div class="grid-2">
+          <div class="field"><label>البريد الإلكتروني</label><input type="email" id="setEmail"></div>
+          <div class="field"><label>حساب Instagram</label><input type="text" id="setInstagram"></div>
         </div>
-
-        <div class="progress" id="bulkProgress" style="height:8px;margin-bottom:12px"><i></i></div>
-        <div id="bulkStatus" style="font-size:13px;margin-bottom:16px;color:var(--accent);display:none;font-weight:600"></div>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" id="bulkStartBtn">🚀 بدء الاستيراد الجماعي</button>
-          <button class="btn secondary" id="bulkClearBtn">مسح الحقول</button>
-        </div>
+        <button class="btn" id="saveSettingsBtn">حفظ الإعدادات</button>
       </div>
     </div>
   </div>
 
-  <!-- نافذة التعديل والإضافة (Modal) -->
-  <div class="modal" id="videoModal">
-    <div class="modal-content">
-      <h2 id="modalTitle">إضافة فيديو</h2>
-      <input type="hidden" id="videoId" data-type="">
-      <div class="field">
-        <label>عنوان الفيديو *</label>
-        <input type="text" id="vTitle" placeholder="مثال: إعلان سينمائي لشركة X">
+  <!-- Edit / Add Modal -->
+  <div class="modal-bg" id="videoModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">تعديل بيانات الفيديو</h3>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <input type="hidden" id="mDocId">
+      <input type="hidden" id="mOrigSection">
+      <input type="hidden" id="mSource">
+      <div class="grid-2">
+        <div class="field"><label>عنوان الفيديو *</label><input type="text" id="mTitle"></div>
+        <div class="field"><label>التصنيف (Category / Genre)</label><input type="text" id="mCategory" placeholder="Gym & Fitness, Medical, AI..."></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>القسم (Section)</label>
+          <select id="mSection">
+            <option value="short">Short-form (9:16)</option>
+            <option value="long">Long-form (16:9)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>حالة الظهور (Visibility)</label>
+          <select id="mVisibility">
+            <option value="published">منشور (Published)</option>
+            <option value="hidden">مخفي (Hidden)</option>
+            <option value="draft">مسودة (Draft)</option>
+            <option value="archived">مؤرشف (Archived)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>المدة (Duration)</label><input type="text" id="mDuration" placeholder="0:30"></div>
+        <div class="field"><label>Drive File ID</label><input type="text" id="mFileId" style="direction:ltr"></div>
+      </div>
+      <div class="field"><label>رابط الفيديو (Video URL)</label><input type="text" id="mVideoUrl" style="direction:ltr"></div>
+      <div class="field"><label>رابط الصورة المصغرة (Thumbnail URL)</label><input type="text" id="mThumbnail" style="direction:ltr"></div>
+      <div class="grid-2">
+        <div class="field"><label>ترتيب العرض (sortOrder)</label><input type="number" id="mSortOrder" value="0"></div>
+        <div class="field"><label>ترتيب Best Work (featuredOrder)</label><input type="number" id="mFeaturedOrder" value="0"></div>
       </div>
       <div class="field">
-        <label>المدة (مثال: 0:45 أو 12:30)</label>
-        <input type="text" id="vDuration" placeholder="0:45">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--fg)">
+          <input type="checkbox" id="mIsFeatured"> ⭐ تمييز هذا العمل في قسم Best Work
+        </label>
       </div>
-      <div class="field" id="genreField" style="display:none">
-        <label>النوع أو التصنيف (وثائقي، بودكاست، موشن...)</label>
-        <input type="text" id="vGenre" placeholder="وثائقي / إعلان تجاري">
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+        <button class="btn secondary" id="cancelModalBtn">إلغاء</button>
+        <button class="btn" id="saveVideoBtn">حفظ في Firestore</button>
       </div>
-      <div class="field">
-        <label>رابط الفيديو (YouTube، Shorts، أو رابط مباشر MP4)</label>
-        <input type="text" id="vUrl" placeholder="https://youtube.com/shorts/... أو https://.../video.mp4">
-        <div class="hint" style="font-size:12px;color:var(--muted);margin-top:4px">💡 يفضل رفع الفيديوهات على YouTube ووضع الرابط هنا لتوفير مساحة وتكاليف Firebase وضمان سرعة التشغيل.</div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal-bg" id="previewModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="prevTitle">معاينة الفيديو</h3>
+        <button class="close-btn" onclick="closePreview()">&times;</button>
       </div>
-      <div class="field">
-        <label>أو ارفع ملف الفيديو مباشرة لـ Storage (اختياري - حتى 25MB)</label>
-        <input type="file" id="vFile" accept="video/*">
-        <div class="progress" id="vFileProgress"><i></i></div>
-        <div class="hint" style="font-size:12px;color:var(--muted);margin-top:4px">⚠️ لو حجم الفيديو أكبر من 25MB، ارفعه على YouTube واستخدم الرابط أعلاه.</div>
-      </div>
-      <div class="field">
-        <label>الصورة المصغرة (Thumbnail) *</label>
-        <input type="file" id="vThumb" accept="image/*">
-        <div class="progress" id="vThumbProgress"><i></i></div>
-        <img id="vThumbPreview" class="preview" style="display:none" alt="معاينة الصورة">
-      </div>
-      <div class="modal-actions">
-        <button class="btn secondary" id="modalCancel">إلغاء</button>
-        <button class="btn" id="modalSave">حفظ الفيديو</button>
-      </div>
+      <div id="prevBox" style="position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden;"></div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <!-- Firebase Scripts -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js?v=20261111_firestore_v3"></script>
-  <script src="videos.js?v=20261111_gym46_v2"></script>
+  <script src="firebase-config.js?v=20261202"></script>
+  <script src="videos.js?v=20261202"></script>
+
   <script>
-    // جلب الإعدادات من window.firebaseConfig أو firebaseConfig
-    const config = window.firebaseConfig || (typeof firebaseConfig !== 'undefined' ? firebaseConfig : null);
-    const isConfigValid = config && 
-                          config.apiKey && 
-                          config.apiKey !== "YOUR_API_KEY";
+    const AUTHORIZED_ADMINS = ['omaomar4111@gmail.com'];
+    let app, auth, db, storage;
+    let allVideos = [];
+    let selectedIds = new Set();
+    let importedDriveItems = [];
 
-    if (!isConfigValid) {
-      document.getElementById('loginConfigWarn').style.display = 'block';
-    }
-
-    if (isConfigValid && !firebase.apps.length) {
-      firebase.initializeApp(config);
-    }
-
-    const auth = (isConfigValid && firebase.apps.length) ? firebase.auth() : null;
-    const db = (isConfigValid && firebase.apps.length) ? firebase.firestore() : null;
-    const storage = (isConfigValid && firebase.apps.length) ? firebase.storage() : null;
-
-    // Toast
-    // دوال الحماية والتعقيم الأمني ضد ثغرات XSS
-    function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function sanitizeUrl(url) {
-      if (!url) return '';
-      const s = String(url).trim();
-      if (/^(?:https?:\/\/|\/|\.\/|blob:|data:image\/)/i.test(s)) {
-        return s.replace(/"/g, '%22').replace(/'/g, '%27').replace(/</g, '%3C').replace(/>/g, '%3E');
-      }
-      return '';
+    if (window.firebaseConfig) {
+      app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      storage = firebase.storage();
     }
 
     function toast(msg, isErr = false) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.className = 'toast show' + (isErr ? ' error' : '');
-      setTimeout(() => t.className = 'toast', 2800);
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3800);
     }
 
-    function getCleanEmbedUrl(url) {
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function extractDriveId(url) {
       if (!url) return '';
-      let str = String(url).trim();
-      if (str.includes('drive.google.com') || str.includes('drive.usercontent.google.com')) {
-        const m1 = str.match(/\/file\/d\/([a-zA-Z0-9_-]{25,})/);
-        if (m1) return 'https://drive.google.com/file/d/' + m1[1] + '/preview';
-        const m2 = str.match(/[?&](?:id|docid)=([a-zA-Z0-9_-]{25,})/);
-        if (m2) return 'https://drive.google.com/file/d/' + m2[1] + '/preview';
-        const m3 = str.match(/[a-zA-Z0-9_-]{25,}/);
-        if (m3) return 'https://drive.google.com/file/d/' + m3[0] + '/preview';
-      }
-      if (str.includes('youtube.com') || str.includes('youtu.be')) {
-        const vMatch = str.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-        if (vMatch) return 'https://www.youtube.com/embed/' + vMatch[1] + '?autoplay=1';
-        const sMatch = str.match(/\/shorts\/([a-zA-Z0-9_-]{11})/);
-        if (sMatch) return 'https://www.youtube.com/embed/' + sMatch[1] + '?autoplay=1';
-        const bMatch = str.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
-        if (bMatch) return 'https://www.youtube.com/embed/' + bMatch[1] + '?autoplay=1';
-        const eMatch = str.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
-        if (eMatch) return 'https://www.youtube.com/embed/' + eMatch[1] + '?autoplay=1';
-      }
-      return str;
+      const m1 = String(url).match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = String(url).match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      const m3 = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m3) return m3[1];
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(String(url).trim())) return String(url).trim();
+      return '';
     }
 
-    // إدارة تسجيل الدخول
-    const AUTHORIZED_ADMINS = ['omaomar4111@gmail.com'];
+    // Auth State
     if (auth) {
       auth.onAuthStateChanged(user => {
         if (user && AUTHORIZED_ADMINS.includes(user.email) && user.emailVerified) {
           document.getElementById('loginView').style.display = 'none';
           document.getElementById('dashView').style.display = 'block';
-          loadAll();
+          document.getElementById('adminEmailBadge').textContent = user.email;
+          initListeners();
+          loadSettings();
         } else {
-          if (user && !AUTHORIZED_ADMINS.includes(user.email)) {
+          if (user) {
             auth.signOut();
-            const errEl = document.getElementById('loginErr');
-            if (errEl) errEl.textContent = 'عذراً، هذا الحساب غير مصرح له بالدخول كمسؤول.';
-          } else if (user && !user.emailVerified) {
-            auth.signOut();
-            const errEl = document.getElementById('loginErr');
-            if (errEl) errEl.textContent = 'يرجى تأكيد البريد الإلكتروني (Email Verification) أولاً لتفعيل الصلاحية.';
+            document.getElementById('loginErr').textContent = !AUTHORIZED_ADMINS.includes(user.email)
+              ? 'هذا الحساب غير مصرح له بالدخول.'
+              : 'يرجى تأكيد البريد الإلكتروني (Email Verification) أولاً.';
           }
           document.getElementById('loginView').style.display = 'block';
           document.getElementById('dashView').style.display = 'none';
         }
       });
-    } else {
-      document.getElementById('loginView').style.display = 'block';
     }
 
     document.getElementById('loginBtn').onclick = async () => {
-      if (!auth) {
-        document.getElementById('loginErr').textContent = 'برجاء ضبط إعدادات firebase-config.js أولاً.';
-        return;
-      }
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPass').value;
-      const errEl = document.getElementById('loginErr');
-      errEl.textContent = '';
-      
-      if (!email || !pass) {
-        errEl.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور';
-        return;
-      }
-
+      document.getElementById('loginErr').textContent = '';
       try {
         await auth.signInWithEmailAndPassword(email, pass);
       } catch (e) {
-        errEl.textContent = 'خطأ في الدخول: ' + (e.message || e.code);
+        document.getElementById('loginErr').textContent = 'خطأ: ' + e.message;
       }
     };
+    document.getElementById('logoutBtn').onclick = () => auth && auth.signOut();
 
-    document.getElementById('logoutBtn').onclick = () => {
-      if (auth) auth.signOut();
-    };
-
-    // التبديل بين التبويبات
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.onclick = () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    // Tabs
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('.tab, .panel').forEach(el => el.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('panel-' + t.dataset.tab).classList.add('active');
       };
     });
 
-    // دالة مساعدة لحذف ملف من Firebase Storage بأمان
-    async function safeDeleteStorageUrl(fileUrl) {
-      if (!storage || !fileUrl || typeof fileUrl !== 'string') return;
-      if (!fileUrl.includes('firebasestorage.googleapis.com')) return;
-      try {
-        const ref = storage.refFromURL(fileUrl);
-        await ref.delete();
-        console.log('Firebase Storage file deleted:', fileUrl);
-      } catch (err) {
-        console.warn('Could not delete storage file (it might have already been removed):', err.message);
-      }
+    // Firestore Realtime Listeners
+    let shortsData = [], longsData = [];
+    function initListeners() {
+      if (!db) return;
+      db.collection('shortVideos').onSnapshot(snap => {
+        shortsData = snap.docs.map(d => normalizeDoc(d.id, d.data(), 'short'));
+        mergeAndRender();
+      }, err => toast('خطأ في قراءة shortVideos: ' + err.message, true));
+
+      db.collection('longVideos').onSnapshot(snap => {
+        longsData = snap.docs.map(d => normalizeDoc(d.id, d.data(), 'long'));
+        mergeAndRender();
+      }, err => toast('خطأ في قراءة longVideos: ' + err.message, true));
     }
 
-    // دالة رفع الملفات إلى Storage مع مؤشر التقدم وطباعة الأخطاء بوضوح
-    function uploadFile(file, folder, progressEl) {
-      return new Promise((resolve, reject) => {
-        if (!storage) {
-          const err = new Error("Firebase Storage غير مهيأ أو لم يتم تفعيله في firebase-config.js");
-          console.error('[Storage Upload Error]', err);
-          return reject(err);
-        }
-        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const storagePath = folder + '/' + Date.now() + '_' + cleanName;
-        const ref = storage.ref(storagePath);
-        console.log(`[Storage Upload] Starting upload for ${file.name} to path: ${storagePath}`);
-        
-        const task = ref.put(file);
-        const bar = progressEl ? progressEl.querySelector('i') : null;
-        if (progressEl) progressEl.classList.add('active');
-        
-        task.on('state_changed',
-          snap => {
-            if (bar && snap.totalBytes > 0) {
-              const pct = (snap.bytesTransferred / snap.totalBytes * 100).toFixed(1);
-              bar.style.width = pct + '%';
-            }
-          },
-          err => {
-            if (progressEl) progressEl.classList.remove('active');
-            console.error('[Firebase Storage Upload Error]:', err);
-            let friendlyMsg = err.message;
-            if (err.code === 'storage/unauthorized' || err.message.includes('permission')) {
-              friendlyMsg = 'فشل الرفع بسبب قيود الأمان (Storage Rules). تأكد من تحديث قواعد Firebase Storage لتسمح بالكتابة!';
-            }
-            toast('خطأ في رفع الملف إلى السحابة: ' + friendlyMsg, true);
-            reject(new Error(friendlyMsg));
-          },
-          async () => {
-            try {
-              const url = await task.snapshot.ref.getDownloadURL();
-              console.log('[Storage Upload Success] Download URL:', url);
-              if (progressEl) progressEl.classList.remove('active');
-              resolve(url);
-            } catch(urlErr) {
-              console.error('[Storage getDownloadURL Error]:', urlErr);
-              if (progressEl) progressEl.classList.remove('active');
-              reject(urlErr);
-            }
-          }
-        );
+    function normalizeDoc(id, d, defaultSection) {
+      return {
+        id,
+        title: d.title || 'بدون عنوان',
+        genre: d.genre || d.category || 'Portfolio',
+        category: d.category || d.genre || 'Portfolio',
+        duration: d.duration || d.dur || (defaultSection === 'long' ? '3:00' : '0:30'),
+        videoUrl: d.videoUrl || d.src || '',
+        thumbnail: d.thumbnail || d.poster || (d.fileId ? `https://lh3.googleusercontent.com/d/${d.fileId}=w600` : ''),
+        source: d.source || (String(d.videoUrl).includes('firebasestorage') ? 'firebase_storage' : 'google_drive'),
+        sourceUrl: d.sourceUrl || '',
+        fileId: d.fileId || extractDriveId(d.videoUrl || d.src || id) || '',
+        visibility: d.visibility || 'published',
+        isFeatured: Boolean(d.isFeatured),
+        featuredOrder: Number(d.featuredOrder || 0),
+        sortOrder: Number(d.sortOrder || d.order || 0),
+        section: d.section || defaultSection,
+        collection: defaultSection === 'long' ? 'longVideos' : 'shortVideos'
+      };
+    }
+
+    function mergeAndRender() {
+      allVideos = [...shortsData, ...longsData].sort((a, b) => a.sortOrder - b.sortOrder);
+      updateStats();
+      populateCategoryFilter();
+      renderMediaGrid();
+      renderFeaturedList();
+    }
+
+    function updateStats() {
+      document.getElementById('stTotal').textContent = allVideos.length;
+      document.getElementById('stPub').textContent = allVideos.filter(v => v.visibility === 'published').length;
+      document.getElementById('stHid').textContent = allVideos.filter(v => v.visibility === 'hidden').length;
+      document.getElementById('stDft').textContent = allVideos.filter(v => v.visibility === 'draft').length;
+      document.getElementById('stArc').textContent = allVideos.filter(v => v.visibility === 'archived').length;
+      document.getElementById('stFeat').textContent = allVideos.filter(v => v.isFeatured).length;
+      document.getElementById('stShort').textContent = allVideos.filter(v => v.section === 'short').length;
+      document.getElementById('stLong').textContent = allVideos.filter(v => v.section === 'long').length;
+    }
+
+    function populateCategoryFilter() {
+      const sel = document.getElementById('fCategory');
+      const cur = sel.value;
+      const cats = [...new Set(allVideos.map(v => v.genre).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="all">كل التصنيفات</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (cats.includes(cur)) sel.value = cur;
+    }
+
+    function getFilteredVideos() {
+      const q = document.getElementById('fSearch').value.trim().toLowerCase();
+      const sec = document.getElementById('fSection').value;
+      const cat = document.getElementById('fCategory').value;
+      const vis = document.getElementById('fVisibility').value;
+      const feat = document.getElementById('fFeatured').value;
+      const src = document.getElementById('fSource').value;
+
+      return allVideos.filter(v => {
+        if (q && !v.title.toLowerCase().includes(q) && !v.fileId.toLowerCase().includes(q)) return false;
+        if (sec !== 'all' && v.section !== sec) return false;
+        if (cat !== 'all' && v.genre !== cat) return false;
+        if (vis !== 'all' && v.visibility !== vis) return false;
+        if (feat === 'featured' && !v.isFeatured) return false;
+        if (feat === 'not_featured' && v.isFeatured) return false;
+        if (src !== 'all' && v.source !== src) return false;
+        return true;
       });
     }
 
-    // ========== تحميل الإعدادات ==========
+    ['fSearch', 'fSection', 'fCategory', 'fVisibility', 'fFeatured', 'fSource'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderMediaGrid);
+      document.getElementById(id).addEventListener('change', renderMediaGrid);
+    });
+
+    function renderMediaGrid() {
+      const list = getFilteredVideos();
+      document.getElementById('filterCountLabel').textContent = `${list.length} فيديو`;
+      const grid = document.getElementById('mediaGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">لا توجد فيديوهات مطابقة للبحث أو الفلتر.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(v => {
+        const visPill = v.visibility === 'published' ? '<span class="pill pub">منشور</span>'
+          : v.visibility === 'hidden' ? '<span class="pill hid">مخفي</span>'
+          : v.visibility === 'draft' ? '<span class="pill dft">مسودة</span>'
+          : '<span class="pill arc">مؤرشف</span>';
+        const isSel = selectedIds.has(v.id);
+        return `
+        <div class="media-card ${isSel ? 'selected' : ''}" data-id="${esc(v.id)}">
+          <div class="media-card-top">
+            <input type="checkbox" class="vid-chk" data-id="${esc(v.id)}" ${isSel ? 'checked' : ''} style="margin-top:4px;cursor:pointer;">
+            <img class="media-thumb" src="${esc(v.thumbnail || 'profile.jpg')}" onerror="this.src='profile.jpg'">
+            <div class="media-info">
+              <h3 title="${esc(v.title)}">${esc(v.title)}</h3>
+              <div class="media-meta">
+                <span>${esc(v.genre)}</span> • <span>${v.section === 'long' ? '16:9' : '9:16'}</span> • <span>#${v.sortOrder}</span>
+              </div>
+              <div class="badges">
+                ${visPill}
+                ${v.isFeatured ? `<span class="pill feat">⭐ مميز (#${v.featuredOrder})</span>` : ''}
+                <span class="pill src">${esc(v.source)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="media-actions">
+            <button class="btn secondary sm" onclick="openPreview('${esc(v.id)}')">معاينة</button>
+            <button class="btn secondary sm" onclick="openEditModal('${esc(v.id)}')">تعديل</button>
+            <button class="btn secondary sm" onclick="toggleVisibility('${esc(v.id)}')">${v.visibility === 'published' ? 'إخفاء' : 'نشر'}</button>
+            <button class="btn secondary sm" onclick="toggleFeatured('${esc(v.id)}')">${v.isFeatured ? 'إزالة ⭐' : 'تمييز ⭐'}</button>
+            ${v.visibility !== 'archived'
+              ? `<button class="btn danger sm" onclick="setVisibility('${esc(v.id)}','archived')">أرشفة</button>`
+              : `<button class="btn success sm" onclick="setVisibility('${esc(v.id)}','published')">استعادة</button>`}
+            <button class="btn danger sm" onclick="permanentDelete('${esc(v.id)}')">حذف نهائي</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.vid-chk').forEach(chk => {
+        chk.onchange = () => {
+          if (chk.checked) selectedIds.add(chk.dataset.id);
+          else selectedIds.delete(chk.dataset.id);
+          chk.closest('.media-card').classList.toggle('selected', chk.checked);
+          updateBulkBar();
+        };
+      });
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkBar');
+      document.getElementById('bulkCount').textContent = selectedIds.size;
+      bar.classList.toggle('show', selectedIds.size > 0);
+    }
+
+    document.getElementById('selectAllVisibleBtn').onclick = () => {
+      getFilteredVideos().forEach(v => selectedIds.add(v.id));
+      renderMediaGrid();
+    };
+    document.getElementById('deselectAllBtn').onclick = () => {
+      selectedIds.clear();
+      renderMediaGrid();
+    };
+
+    // Quick Actions
+    window.setVisibility = async (id, vis) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      try {
+        await db.collection(v.collection).doc(id).update({ visibility: vis, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        toast(`تم تحديث الحالة إلى: ${vis}`);
+      } catch (e) { toast('فشل التحديث: ' + e.message, true); }
+    };
+
+    window.toggleVisibility = (id) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      setVisibility(id, v.visibility === 'published' ? 'hidden' : 'published');
+    };
+
+    window.toggleFeatured = async (id) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      try {
+        const next = !v.isFeatured;
+        await db.collection(v.collection).doc(id).update({
+          isFeatured: next,
+          featuredOrder: next ? (allVideos.filter(x => x.isFeatured).length + 1) : 0,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        toast(next ? 'تمت الإضافة إلى Best Work ⭐' : 'تمت الإزالة من Best Work');
+      } catch (e) { toast('فشل التحديث: ' + e.message, true); }
+    };
+
+    window.permanentDelete = async (id) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      if (!confirm(`⚠️ تأكيد الحذف النهائي:\nسيتم حذف "${v.title}" من Firestore نهائياً.\n(لن يتم حذف الملف الأصلي من Google Drive). هل أنت متأكد؟`)) return;
+      try {
+        await db.collection(v.collection).doc(id).delete();
+        if (v.source === 'firebase_storage' && v.videoUrl && v.videoUrl.includes('firebasestorage.googleapis.com')) {
+          if (confirm('هذا الفيديو مرفوع على Firebase Storage الخاص بالمشروع. هل تريد حذف ملف الفيديو من Storage أيضاً؟')) {
+            try { await storage.refFromURL(v.videoUrl).delete(); } catch (_) {}
+          }
+        }
+        selectedIds.delete(id);
+        toast('تم الحذف النهائي من Firestore بنجاح');
+      } catch (e) { toast('فشل الحذف: ' + e.message, true); }
+    };
+
+    window.bulkAction = async (vis) => {
+      if (!selectedIds.size) return;
+      try {
+        const batch = db.batch();
+        selectedIds.forEach(id => {
+          const v = allVideos.find(x => x.id === id);
+          if (v) batch.update(db.collection(v.collection).doc(id), { visibility: vis, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+        await batch.commit();
+        toast(`تم تحديث ${selectedIds.size} فيديو إلى ${vis}`);
+        selectedIds.clear();
+        renderMediaGrid();
+      } catch (e) { toast('فشل الإجراء الجماعي: ' + e.message, true); }
+    };
+
+    window.bulkPermanentDelete = async () => {
+      if (!selectedIds.size) return;
+      if (!confirm(`⚠️ سيتم حذف ${selectedIds.size} فيديو نهائياً من Firestore! هل أنت متأكد؟`)) return;
+      try {
+        const batch = db.batch();
+        selectedIds.forEach(id => {
+          const v = allVideos.find(x => x.id === id);
+          if (v) batch.delete(db.collection(v.collection).doc(id));
+        });
+        await batch.commit();
+        toast(`تم حذف ${selectedIds.size} فيديو نهائياً`);
+        selectedIds.clear();
+        renderMediaGrid();
+      } catch (e) { toast('فشل الحذف الجماعي: ' + e.message, true); }
+    };
+
+    // Featured Panel
+    function renderFeaturedList() {
+      const list = allVideos.filter(v => v.isFeatured).sort((a, b) => a.featuredOrder - b.featuredOrder);
+      const el = document.getElementById('featuredList');
+      if (!list.length) {
+        el.innerHTML = '<div class="empty" style="grid-column:1/-1;">لا توجد أعمال مميزة حالياً. قم بتمييز أي فيديو من تبويب إدارة الفيديوهات.</div>';
+        return;
+      }
+      el.innerHTML = list.map((v, idx) => `
+        <div class="media-card">
+          <div class="media-card-top">
+            <img class="media-thumb" src="${esc(v.thumbnail || 'profile.jpg')}">
+            <div class="media-info">
+              <h3>#${idx + 1} — ${esc(v.title)}</h3>
+              <div class="media-meta"><span>${esc(v.genre)}</span> • <span>Order: ${v.featuredOrder}</span></div>
+              <div class="field" style="margin:6px 0 0;">
+                <input type="number" value="${v.featuredOrder}" onchange="updateFeaturedOrder('${esc(v.id)}', this.value)" style="padding:4px 8px;font-size:12px;width:80px;">
+              </div>
+            </div>
+          </div>
+          <div class="media-actions">
+            <button class="btn secondary sm" onclick="updateFeaturedOrder('${esc(v.id)}', 1)">تعيين كأول عمل ⭐</button>
+            <button class="btn danger sm" onclick="toggleFeatured('${esc(v.id)}')">إزالة</button>
+          </div>
+        </div>`).join('');
+    }
+
+    window.updateFeaturedOrder = async (id, orderVal) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      try {
+        await db.collection(v.collection).doc(id).update({ featuredOrder: Number(orderVal), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        toast('تم تحديث ترتيب Best Work');
+      } catch (e) { toast('فشل التحديث: ' + e.message, true); }
+    };
+
+    // Edit / Add Modal
+    const modal = document.getElementById('videoModal');
+    window.openEditModal = (id) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('modalTitle').textContent = 'تعديل: ' + v.title;
+      document.getElementById('mDocId').value = v.id;
+      document.getElementById('mOrigSection').value = v.section;
+      document.getElementById('mSource').value = v.source;
+      document.getElementById('mTitle').value = v.title;
+      document.getElementById('mCategory').value = v.genre;
+      document.getElementById('mSection').value = v.section;
+      document.getElementById('mVisibility').value = v.visibility;
+      document.getElementById('mDuration').value = v.duration;
+      document.getElementById('mFileId').value = v.fileId;
+      document.getElementById('mVideoUrl').value = v.videoUrl;
+      document.getElementById('mThumbnail').value = v.thumbnail;
+      document.getElementById('mSortOrder').value = v.sortOrder;
+      document.getElementById('mFeaturedOrder').value = v.featuredOrder;
+      document.getElementById('mIsFeatured').checked = v.isFeatured;
+      modal.classList.add('open');
+    };
+
+    document.getElementById('addManualBtn').onclick = () => {
+      document.getElementById('modalTitle').textContent = 'إضافة فيديو جديد';
+      document.getElementById('mDocId').value = '';
+      document.getElementById('mOrigSection').value = '';
+      document.getElementById('mSource').value = 'manual';
+      ['mTitle','mCategory','mDuration','mFileId','mVideoUrl','mThumbnail'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('mSection').value = 'short';
+      document.getElementById('mVisibility').value = 'published';
+      document.getElementById('mSortOrder').value = allVideos.length + 1;
+      document.getElementById('mFeaturedOrder').value = 0;
+      document.getElementById('mIsFeatured').checked = false;
+      modal.classList.add('open');
+    };
+
+    document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+    document.getElementById('cancelModalBtn').onclick = () => modal.classList.remove('open');
+
+    document.getElementById('saveVideoBtn').onclick = async () => {
+      const btn = document.getElementById('saveVideoBtn');
+      const title = document.getElementById('mTitle').value.trim();
+      if (!title) return toast('يرجى إدخال عنوان الفيديو', true);
+
+      const docId = document.getElementById('mDocId').value.trim();
+      const origSection = document.getElementById('mOrigSection').value;
+      const newSection = document.getElementById('mSection').value;
+      const targetColl = newSection === 'long' ? 'longVideos' : 'shortVideos';
+      const fileId = document.getElementById('mFileId').value.trim();
+      const finalId = docId || fileId || db.collection(targetColl).doc().id;
+
+      const payload = {
+        title,
+        genre: document.getElementById('mCategory').value.trim() || 'Portfolio',
+        category: document.getElementById('mCategory').value.trim() || 'Portfolio',
+        duration: document.getElementById('mDuration').value.trim() || (newSection === 'long' ? '3:00' : '0:30'),
+        videoUrl: document.getElementById('mVideoUrl').value.trim(),
+        thumbnail: document.getElementById('mThumbnail').value.trim(),
+        source: document.getElementById('mSource').value || 'manual',
+        fileId,
+        visibility: document.getElementById('mVisibility').value,
+        isFeatured: document.getElementById('mIsFeatured').checked,
+        featuredOrder: Number(document.getElementById('mFeaturedOrder').value || 0),
+        sortOrder: Number(document.getElementById('mSortOrder').value || 0),
+        section: newSection,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (!docId) payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+
+      btn.disabled = true;
+      try {
+        // Safe migration between shortVideos and longVideos if section changed
+        if (docId && origSection && origSection !== newSection) {
+          const oldColl = origSection === 'long' ? 'longVideos' : 'shortVideos';
+          const batch = db.batch();
+          batch.set(db.collection(targetColl).doc(finalId), payload, { merge: true });
+          batch.delete(db.collection(oldColl).doc(docId));
+          await batch.commit();
+        } else {
+          await db.collection(targetColl).doc(finalId).set(payload, { merge: true });
+        }
+        modal.classList.remove('open');
+        toast('تم الحفظ في Firestore بنجاح ✓');
+      } catch (e) {
+        toast('فشل الحفظ في Firestore: ' + e.message, true);
+      }
+      btn.disabled = false;
+    };
+
+    // Preview Modal
+    window.openPreview = (id) => {
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('prevTitle').textContent = v.title;
+      const box = document.getElementById('prevBox');
+      const url = v.videoUrl || (v.fileId ? `https://drive.google.com/file/d/${v.fileId}/preview` : '');
+      if (url.includes('firebasestorage.googleapis.com') || url.endsWith('.mp4')) {
+        box.innerHTML = `<video src="${esc(url)}" controls autoplay style="width:100%;height:100%;object-fit:cover;"></video>`;
+      } else {
+        box.innerHTML = `<iframe src="${esc(url)}" allow="autoplay; fullscreen" style="width:100%;height:100%;border:none;"></iframe>`;
+      }
+      document.getElementById('previewModal').classList.add('open');
+    };
+    window.closePreview = () => {
+      document.getElementById('prevBox').innerHTML = '';
+      document.getElementById('previewModal').classList.remove('open');
+    };
+
+    // Google Drive Importer A: Single Video
+    document.getElementById('fetchSingleDriveBtn').onclick = async () => {
+      const rawUrl = document.getElementById('singleDriveUrl').value.trim();
+      const fid = extractDriveId(rawUrl);
+      if (!fid) return toast('رابط Google Drive غير صالح', true);
+
+      const apiKey = document.getElementById('driveApiKey').value.trim();
+      let title = 'Drive Video ' + fid.slice(0, 6);
+      let duration = '0:30';
+      let thumb = `https://lh3.googleusercontent.com/d/${fid}=w600`;
+
+      if (apiKey) {
+        try {
+          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?fields=id,name,thumbnailLink,videoMediaMetadata&key=${encodeURIComponent(apiKey)}`);
+          if (r.ok) {
+            const meta = await r.json();
+            if (meta.name) title = meta.name.replace(/\.[^/.]+$/, '');
+            if (meta.videoMediaMetadata?.durationMillis) {
+              const sec = Math.round(meta.videoMediaMetadata.durationMillis / 1000);
+              duration = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+            }
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById('modalTitle').textContent = 'معاينة وتعديل قبل الحفظ';
+      document.getElementById('mDocId').value = fid;
+      document.getElementById('mOrigSection').value = '';
+      document.getElementById('mSource').value = 'google_drive';
+      document.getElementById('mTitle').value = title;
+      document.getElementById('mCategory').value = 'Portfolio';
+      document.getElementById('mSection').value = 'short';
+      document.getElementById('mVisibility').value = 'published';
+      document.getElementById('mDuration').value = duration;
+      document.getElementById('mFileId').value = fid;
+      document.getElementById('mVideoUrl').value = `https://drive.google.com/file/d/${fid}/preview`;
+      document.getElementById('mThumbnail').value = thumb;
+      document.getElementById('mSortOrder').value = allVideos.length + 1;
+      document.getElementById('mFeaturedOrder').value = 0;
+      document.getElementById('mIsFeatured').checked = false;
+      modal.classList.add('open');
+    };
+
+    // Google Drive Importer B: Full Folder with nextPageToken Pagination
+    document.getElementById('fetchFolderBtn').onclick = async () => {
+      const folderUrl = document.getElementById('folderDriveUrl').value.trim();
+      const folderId = extractDriveId(folderUrl);
+      const apiKey = document.getElementById('driveApiKey').value.trim();
+      const statusEl = document.getElementById('folderStatus');
+      const errEl = document.getElementById('folderErrors');
+      errEl.textContent = '';
+
+      if (!folderId) return toast('يرجى إدخال رابط مجلد Google Drive صحيح', true);
+      if (!apiKey) return toast('يرجى إدخال Google Drive API Key (مقيد بدومين الموقع)', true);
+
+      importedDriveItems = [];
+      let pageToken = '';
+      let pageNum = 0;
+      const seenIds = new Set();
+
+      try {
+        do {
+          pageNum++;
+          statusEl.textContent = `جاري جلب الصفحة ${pageNum}... (${importedDriveItems.length} ملف)`;
+          const q = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'video/' and trashed = false`);
+          const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,videoMediaMetadata,thumbnailLink)&pageSize=100&key=${encodeURIComponent(apiKey)}${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.error?.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          (data.files || []).forEach(f => {
+            if (!seenIds.has(f.id)) {
+              seenIds.add(f.id);
+              importedDriveItems.push(f);
+            }
+          });
+          pageToken = data.nextPageToken || '';
+        } while (pageToken);
+
+        statusEl.textContent = `تم العثور على ${importedDriveItems.length} فيديو ✓`;
+        renderImportGrid();
+      } catch (e) {
+        errEl.textContent = 'خطأ في جلب المجلد: ' + e.message;
+        statusEl.textContent = '';
+      }
+    };
+
+    function renderImportGrid() {
+      const existingIds = new Set(allVideos.map(v => v.fileId || v.id));
+      const defaultCat = document.getElementById('folderDefaultCat').value.trim() || 'Portfolio';
+      document.getElementById('importControls').style.display = 'block';
+      const grid = document.getElementById('importGrid');
+
+      grid.innerHTML = importedDriveItems.map((f, idx) => {
+        const isExisting = existingIds.has(f.id);
+        const cleanName = (f.name || '').replace(/\.[^/.]+$/, '');
+        return `
+        <div class="import-card ${isExisting ? 'is-existing' : ''}" data-fid="${esc(f.id)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" class="imp-chk" data-idx="${idx}" ${!isExisting ? 'checked' : ''}>
+              <span>${isExisting ? 'موجود مسبقاً' : 'جديد'}</span>
+            </label>
+            <a href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" style="font-size:11px;">فتح في Drive ↗</a>
+          </div>
+          <img src="https://lh3.googleusercontent.com/d/${esc(f.id)}=w400" style="width:100%;height:140px;object-fit:cover;border-radius:8px;background:#090a0f;" onerror="this.src='profile.jpg'">
+          <input type="text" class="imp-title" value="${esc(cleanName)}" placeholder="العنوان" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;">
+          <input type="text" class="imp-cat" value="${esc(defaultCat)}" placeholder="التصنيف" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;">
+          <div style="display:flex;gap:6px;">
+            <select class="imp-sec" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px;font-size:12px;">
+              <option value="short">Short</option>
+              <option value="long">Long</option>
+            </select>
+            <select class="imp-vis" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px;font-size:12px;">
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </div>
+          <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" class="imp-feat"> ⭐ Best Work
+          </label>
+        </div>`;
+      }).join('');
+
+      const updateImpCount = () => {
+        document.getElementById('impSelectedCount').textContent = grid.querySelectorAll('.imp-chk:checked').length;
+      };
+      grid.querySelectorAll('.imp-chk').forEach(c => c.onchange = updateImpCount);
+      updateImpCount();
+    }
+
+    document.getElementById('impSelectAll').onclick = () => {
+      document.querySelectorAll('.imp-chk').forEach(c => c.checked = true);
+      document.getElementById('impSelectedCount').textContent = document.querySelectorAll('.imp-chk:checked').length;
+    };
+    document.getElementById('impDeselectAll').onclick = () => {
+      document.querySelectorAll('.imp-chk').forEach(c => c.checked = false);
+      document.getElementById('impSelectedCount').textContent = 0;
+    };
+    document.getElementById('impSelectNew').onclick = () => {
+      const existingIds = new Set(allVideos.map(v => v.fileId || v.id));
+      document.querySelectorAll('.import-card').forEach(card => {
+        card.querySelector('.imp-chk').checked = !existingIds.has(card.dataset.fid);
+      });
+      document.getElementById('impSelectedCount').textContent = document.querySelectorAll('.imp-chk:checked').length;
+    };
+
+    document.getElementById('impSaveSelectedBtn').onclick = async () => {
+      const cards = [...document.querySelectorAll('.import-card')].filter(c => c.querySelector('.imp-chk').checked);
+      if (!cards.length) return toast('يرجى تحديد فيديو واحد على الأقل', true);
+
+      const updateExisting = document.getElementById('impUpdateExisting').checked;
+      const existingIds = new Set(allVideos.map(v => v.fileId || v.id));
+      const progEl = document.getElementById('impProgress');
+      let saved = 0;
+
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const fid = card.dataset.fid;
+        if (existingIds.has(fid) && !updateExisting) continue;
+
+        const sec = card.querySelector('.imp-sec').value;
+        const coll = sec === 'long' ? 'longVideos' : 'shortVideos';
+        const cat = card.querySelector('.imp-cat').value.trim() || 'Portfolio';
+        const payload = {
+          title: card.querySelector('.imp-title').value.trim() || fid,
+          genre: cat,
+          category: cat,
+          duration: sec === 'long' ? '3:00' : '0:30',
+          videoUrl: `https://drive.google.com/file/d/${fid}/preview`,
+          thumbnail: `https://lh3.googleusercontent.com/d/${fid}=w600`,
+          source: 'google_drive',
+          sourceUrl: `https://drive.google.com/file/d/${fid}/view`,
+          fileId: fid,
+          visibility: card.querySelector('.imp-vis').value,
+          isFeatured: card.querySelector('.imp-feat').checked,
+          featuredOrder: 0,
+          sortOrder: allVideos.length + saved + 1,
+          section: sec,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (!existingIds.has(fid)) payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+
+        try {
+          await db.collection(coll).doc(fid).set(payload, { merge: true });
+          saved++;
+          progEl.textContent = `تم حفظ ${saved} من أصل ${cards.length} في Firestore...`;
+        } catch (e) {
+          toast(`خطأ في حفظ ${fid}: ${e.message}`, true);
+        }
+      }
+      toast(`اكتمل الاستيراد: تم حفظ ${saved} فيديو في Firestore ✓`);
+    };
+
+    // Migrate existing 217 catalog from videos.js to Firestore (preserving Featured 25)
+    document.getElementById('migrateCatalogBtn').onclick = async () => {
+      const catalog = window.ALL_PORTFOLIO_VIDEOS || [];
+      if (!catalog.length) return toast('لا يوجد كتالوج محلي للترحيل', true);
+      if (!confirm(`سيتم ترحيل ${catalog.length} فيديو من videos.js إلى Firestore باستخدام File ID كمعرف ثابت (بدون تكرار). هل تريد المتابعة؟`)) return;
+
+      const featuredIds = new Set([
+        "1rwusjB5MyPodD1pLsBzeib2_u-p-NsXK","11ovA2D6-z5eJWQruf90DioJTvrzdLv_e",
+        "1_42Y_7cq_Dxtg8Nlds8FP8ib3tWLZmCC","1Smo3B-HagJ-JZ2UrhIVHpDLkHbhD5uzT",
+        "1o866WwZGGuE8fJ0vm9yR5X_ZnDH0cxDr","1hcVVyAhJ6GSTqmUqblKZB8TQ0hr7bxPS",
+        "1i3cC1yI98CFfky0kXqrPbI3ZIQtT0XTp","1QqWNf-ZOk7cbKB3kG9KwXlrerk5GGcE9",
+        "1tXS6vGOFu97bzvw5Dprk0Lm71zbmfFBY","1rWwQ4pJy5Aq2NnBxcQxTspfeiaKkDuzO",
+        "176nDGVK68VUHbdrK_wmPG5zheGxjhmI5","1ehP-Mgl-Fq1YQm4SKUTbxnYzXkdHeVVg",
+        "1lAv1Jo9TJmPtVD3O3rmAX3A78T_Ff7Wo","1xGe_XR2tLBisxnTMMH9EqiSsspIcL48p",
+        "1NhfGU2oH0eIDFEQT3MuRoyUjyBRJPU86","1z72YZmRB1VFyBkjGBljdHFB_LYl9y_5G",
+        "1gZZESO0UsAxp7Wu6SMmpAMWJeYqcmHhg","14i03sptX9XbAdwD2qnZaevMuku7k3R7h",
+        "1poSaIlaRAyiN684yd81PWbNbjCSYqV_6","15m4K59bEg3yMONrIp-VD6j0yCYRjTsDO",
+        "1AktWXm-Qi6iV3bALEOXPsSInMOg6qZpF","1NTn7Lro0SDNMBwanxGNVXjrkUA3QKGns",
+        "1ICDhZlSonoQyFQAKI-FM_2WJSWcsFqqQ","1O0zsS1ztbvf93NQQhkjrVHu3khdbbvm-",
+        "1mnb9GBVclbLfnHOdTXJ4dncAWfNx3LMB"
+      ]);
+
+      try {
+        let batch = db.batch();
+        let count = 0;
+        let featIdx = 1;
+        for (let i = 0; i < catalog.length; i++) {
+          const v = catalog[i];
+          const fid = v.fileId || v.id;
+          const isFeat = featuredIds.has(fid);
+          const ref = db.collection('shortVideos').doc(fid);
+          batch.set(ref, {
+            title: v.title || `Video #${i+1}`,
+            genre: v.kind || 'Portfolio',
+            category: v.kind || 'Portfolio',
+            duration: v.dur || '0:30',
+            videoUrl: v.videoUrl || v.src || `https://drive.google.com/file/d/${fid}/preview`,
+            thumbnail: v.thumbnail || v.poster || `https://lh3.googleusercontent.com/d/${fid}=w600`,
+            source: 'google_drive',
+            fileId: fid,
+            visibility: 'published',
+            isFeatured: isFeat,
+            featuredOrder: isFeat ? featIdx++ : 0,
+            sortOrder: i + 1,
+            section: 'short',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          count++;
+          if (count % 400 === 0) {
+            await batch.commit();
+            batch = db.batch();
+          }
+        }
+        await batch.commit();
+        toast(`تم ترحيل ${count} فيديو إلى Firestore بنجاح ✓`);
+      } catch (e) {
+        toast('فشل الترحيل: ' + e.message, true);
+      }
+    };
+
+    // Settings
     async function loadSettings() {
       if (!db) return;
       try {
         const doc = await db.collection('settings').doc('main').get();
-        const s = doc.exists ? doc.data() : {};
-        document.getElementById('setName').value = s.name || 'عمر مصطفى';
-        document.getElementById('setTitle').value = s.title || 'محرر فيديو ومونتير محترف';
-        document.getElementById('setBio').value = s.bio || 'مرحباً بك في معرض أعمالي. متخصص في مونتاج الفيديوهات الرياضية والجيم (Fitness & Gym)، الإعلانات التجارية، والمحتوى الديناميكي عالي الجودة.';
-        document.getElementById('setPhone').value = s.phone || '01144826641';
-        document.getElementById('setWhatsapp').value = s.whatsapp || '201144826641';
-        document.getElementById('setEmail').value = s.email || 'omaomar4111@gmail.com';
-        document.getElementById('setInstagram').value = s.instagram || '';
-        document.getElementById('setYoutube').value = s.youtube || '';
-        if (s.profileImage) {
-          const p = document.getElementById('setProfilePreview');
-          p.src = s.profileImage;
-          p.style.display = 'block';
-        } else {
-          const p = document.getElementById('setProfilePreview');
-          p.src = 'profile.jpg';
-          p.style.display = 'block';
+        if (doc.exists) {
+          const s = doc.data();
+          document.getElementById('setName').value = s.name || '';
+          document.getElementById('setTitle').value = s.title || '';
+          document.getElementById('setBio').value = s.bio || '';
+          document.getElementById('setPhone').value = s.phone || '';
+          document.getElementById('setWhatsapp').value = s.whatsapp || '';
+          document.getElementById('setEmail').value = s.email || '';
+          document.getElementById('setInstagram').value = s.instagram || '';
         }
-      } catch (e) {
-        console.error('loadSettings error:', e);
-      }
+      } catch (e) { toast('خطأ في تحميل الإعدادات: ' + e.message, true); }
     }
 
-    document.getElementById('setProfileFile').onchange = async e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      try {
-        const url = await uploadFile(f, 'profile', document.getElementById('setProfileProgress'));
-        const p = document.getElementById('setProfilePreview');
-        p.src = url;
-        p.style.display = 'block';
-        p.dataset.newUrl = url;
-        toast('تم رفع الصورة بنجاح — اضغط "حفظ التغييرات" لتأكيدها');
-      } catch (err) {
-        toast('خطأ أثناء الرفع: ' + err.message, true);
-      }
-    };
-
-    document.getElementById('saveSettings').onclick = async () => {
-      if (!db) return;
-      const btn = document.getElementById('saveSettings');
+    document.getElementById('saveSettingsBtn').onclick = async () => {
+      const btn = document.getElementById('saveSettingsBtn');
       btn.disabled = true;
       try {
-        const data = {
+        await db.collection('settings').doc('main').set({
           name: document.getElementById('setName').value.trim(),
           title: document.getElementById('setTitle').value.trim(),
           bio: document.getElementById('setBio').value.trim(),
           phone: document.getElementById('setPhone').value.trim(),
           whatsapp: document.getElementById('setWhatsapp').value.trim(),
           email: document.getElementById('setEmail').value.trim(),
-          instagram: document.getElementById('setInstagram').value.trim().replace(/^@/,''),
-          youtube: document.getElementById('setYoutube').value.trim(),
+          instagram: document.getElementById('setInstagram').value.trim(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-        const newImg = document.getElementById('setProfilePreview').dataset.newUrl;
-        if (newImg) data.profileImage = newImg;
-
-        await db.collection('settings').doc('main').set(data, { merge: true });
-        toast('تم حفظ الإعدادات بنجاح ✓');
+        }, { merge: true });
+        toast('تم حفظ الإعدادات في Firestore بنجاح ✓');
       } catch (e) {
-        toast('خطأ أثناء الحفظ: ' + e.message, true);
+        toast('فشل حفظ الإعدادات: ' + e.message, true);
       }
       btn.disabled = false;
     };
-
-    // ========== تحميل قوائم الفيديوهات ==========
-    const DB_VERSION = 'v_gym_46';
-    if (localStorage.getItem('portfolio_db_version') !== DB_VERSION) {
-      localStorage.removeItem('portfolio_shorts');
-      localStorage.removeItem('portfolio_longs');
-      localStorage.setItem('portfolio_db_version', DB_VERSION);
-    }
-
-    // أزرار استعادة فيديوهات Drive الأصلية
-    setTimeout(() => {
-      const rs = document.getElementById('resetShortsBtn');
-      if (rs) rs.onclick = () => {
-        if (!confirm('هل تريد استعادة فيديوهات Shorts الـ 24 الأصلية؟')) return;
-        localStorage.removeItem('portfolio_shorts');
-        loadShorts();
-        toast('تمت استعادة الفيديوهات بنجاح ✓');
-      };
-      const rl = document.getElementById('resetLongsBtn');
-      if (rl) rl.onclick = () => {
-        if (!confirm('هل تريد استعادة فيديوهات Longs الـ 22 الأصلية؟')) return;
-        localStorage.removeItem('portfolio_longs');
-        loadLongs();
-        toast('تمت استعادة الفيديوهات بنجاح ✓');
-      };
-    }, 500);
-
-    let shortsUnsubscribe = null;
-    function renderShortsList(docs) {
-      const list = document.getElementById('shortsList');
-      if (!docs.length) {
-        list.innerHTML = '<div class="empty">لا توجد فيديوهات قصيرة مضافة بعد</div>';
-        return;
-      }
-      docs.sort((a,b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-
-      list.innerHTML = docs.map(v => {
-        const safeTitle = escapeHTML(v.title || '(بدون عنوان)');
-        const safeDuration = escapeHTML(v.duration || 'غير محدد');
-        const safeGenre = escapeHTML(v.genre || v.category || 'Portfolio');
-        let thumbUrl = v.thumbnail || v.poster || '';
-        if (v.fileId && !thumbUrl) thumbUrl = 'https://lh3.googleusercontent.com/d/' + v.fileId + '=w400';
-        const safeThumb = sanitizeUrl(thumbUrl) || 'profile.jpg';
-        const safeId = escapeHTML(v.id || '');
-        return `
-        <div class="video-row">
-          <img src="${safeThumb}" alt="" onerror="this.src='profile.jpg'">
-          <div class="info">
-            <h3>${safeTitle}</h3>
-            <span class="mono">${safeDuration} · ${safeGenre}</span>
-          </div>
-          <div class="actions">
-            <button class="btn secondary" data-action="edit" data-coll="shortVideos" data-id="${safeId}">تعديل</button>
-            <button class="btn danger" data-action="delete" data-coll="shortVideos" data-id="${safeId}">حذف</button>
-          </div>
-        </div>
-      `;}).join('');
-
-      list.querySelectorAll('button[data-action="edit"]').forEach(btn => {
-        btn.addEventListener('click', () => editVideo(btn.dataset.coll, btn.dataset.id));
-      });
-      list.querySelectorAll('button[data-action="delete"]').forEach(btn => {
-        btn.addEventListener('click', () => deleteVideo(btn.dataset.coll, btn.dataset.id));
-      });
-    }
-
-    async function loadShorts() {
-      if (db) {
-        if (!shortsUnsubscribe) {
-          shortsUnsubscribe = db.collection('shortVideos').onSnapshot(snap => {
-            const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            localStorage.setItem('portfolio_shorts', JSON.stringify(docs));
-            renderShortsList(docs);
-          }, err => {
-            console.warn('Firestore shortVideos snapshot notice:', err);
-          });
-        }
-        return;
-      }
-      let docs = [];
-      try {
-        docs = JSON.parse(localStorage.getItem('portfolio_shorts') || '[]');
-      } catch(e) {}
-      if (!docs.length && window.SHORTS && window.SHORTS.length) {
-        docs = window.SHORTS.map((v, i) => ({
-          id: 'short_' + (i + 1),
-          title: v.title,
-          videoUrl: v.src,
-          thumbnail: v.poster,
-          duration: v.dur,
-          genre: v.kind,
-          source: 'Google Drive'
-        }));
-      }
-      renderShortsList(docs);
-    }
-
-    let longsUnsubscribe = null;
-    function renderLongsList(docs) {
-      const list = document.getElementById('longsList');
-      if (!docs.length) {
-        list.innerHTML = '<div class="empty">لا توجد فيديوهات طويلة مضافة بعد</div>';
-        return;
-      }
-      docs.sort((a,b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-
-      list.innerHTML = docs.map(v => {
-        const safeTitle = escapeHTML(v.title || '(بدون عنوان)');
-        const safeDuration = escapeHTML(v.duration || '');
-        const safeGenre = escapeHTML(v.genre || '');
-        let thumbUrl = v.thumbnail || v.poster || '';
-        if (v.fileId && !thumbUrl) thumbUrl = 'https://lh3.googleusercontent.com/d/' + v.fileId + '=w400';
-        const safeThumb = sanitizeUrl(thumbUrl) || 'profile.jpg';
-        const safeId = escapeHTML(v.id || '');
-        return `
-        <div class="video-row">
-          <img src="${safeThumb}" alt="" onerror="this.src='profile.jpg'">
-          <div class="info">
-            <h3>${safeTitle}</h3>
-            <span class="mono">${safeGenre ? safeGenre + ' · ' : ''}${safeDuration}</span>
-          </div>
-          <div class="actions">
-            <button class="btn secondary" data-action="edit" data-coll="longVideos" data-id="${safeId}">تعديل</button>
-            <button class="btn danger" data-action="delete" data-coll="longVideos" data-id="${safeId}">حذف</button>
-          </div>
-        </div>
-      `;}).join('');
-
-      list.querySelectorAll('button[data-action="edit"]').forEach(btn => {
-        btn.addEventListener('click', () => editVideo(btn.dataset.coll, btn.dataset.id));
-      });
-      list.querySelectorAll('button[data-action="delete"]').forEach(btn => {
-        btn.addEventListener('click', () => deleteVideo(btn.dataset.coll, btn.dataset.id));
-      });
-    }
-
-    async function loadLongs() {
-      if (db) {
-        if (!longsUnsubscribe) {
-          longsUnsubscribe = db.collection('longVideos').onSnapshot(snap => {
-            const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            localStorage.setItem('portfolio_longs', JSON.stringify(docs));
-            renderLongsList(docs);
-          }, err => {
-            console.warn('Firestore longVideos snapshot notice:', err);
-          });
-        }
-        return;
-      }
-      let docs = [];
-      try {
-        docs = JSON.parse(localStorage.getItem('portfolio_longs') || '[]');
-      } catch(e) {}
-      if (!docs.length && window.FILMS && window.FILMS.length) {
-        docs = window.FILMS.map((v, i) => ({
-          id: 'long_' + (i + 1),
-          title: v.title,
-          videoUrl: v.src,
-          thumbnail: v.poster,
-          duration: v.dur,
-          genre: v.kind,
-          source: 'Google Drive'
-        }));
-      }
-      renderLongsList(docs);
-    }
-
-    async function loadAll() {
-      try {
-        await Promise.all([loadSettings(), loadShorts(), loadLongs()]);
-      } catch (e) {
-        console.error('loadAll error:', e);
-        toast('حدث خطأ أثناء تحميل البيانات', true);
-      }
-    }
-
-    // ========== إدارة النافذة المنبثقة (Modal) ==========
-    const modal = document.getElementById('videoModal');
-    const vId = document.getElementById('videoId');
-
-    function openModal(type, data) {
-      vId.dataset.type = type;
-      vId.value = data?.id || '';
-      document.getElementById('modalTitle').textContent = data?.id ? 'تعديل بيانات الفيديو' : 'إضافة فيديو جديد';
-      document.getElementById('vTitle').value = data?.title || '';
-      document.getElementById('vDuration').value = data?.duration || '';
-      document.getElementById('vUrl').value = data?.videoUrl || '';
-      document.getElementById('vGenre').value = data?.genre || '';
-      document.getElementById('genreField').style.display = (type === 'longVideos') ? 'block' : 'none';
-      
-      const tp = document.getElementById('vThumbPreview');
-      if (data?.thumbnail) {
-        tp.src = data.thumbnail;
-        tp.style.display = 'block';
-        tp.dataset.newUrl = data.thumbnail;
-      } else {
-        tp.style.display = 'none';
-        tp.dataset.newUrl = '';
-        tp.removeAttribute('src');
-      }
-      
-      document.getElementById('vFile').value = '';
-      document.getElementById('vThumb').value = '';
-      modal.classList.add('open');
-    }
-
-    function closeModal() {
-      modal.classList.remove('open');
-      document.getElementById('vFileProgress').classList.remove('active');
-      document.getElementById('vThumbProgress').classList.remove('active');
-    }
-
-    document.getElementById('modalCancel').onclick = closeModal;
-
-    // معاينة الصورة المصغرة محلياً
-    document.getElementById('vThumb').onchange = e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        const p = document.getElementById('vThumbPreview');
-        p.src = ev.target.result;
-        p.style.display = 'block';
-      };
-      r.readAsDataURL(f);
-    };
-
-    // فحص حجم ملف الفيديو قبل الرفع
-    document.getElementById('vFile').onchange = e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const sizeMB = f.size / (1024 * 1024);
-      if (sizeMB > 20) {
-        toast(`تنبيه: حجم الفيديو (${sizeMB.toFixed(1)}MB) كبير. الأفضل استخدام رابط YouTube لتوفير المساحة وسرعة البث.`, true);
-      }
-    };
-
-    document.getElementById('modalSave').onclick = async () => {
-      if (!db) return;
-      const type = vId.dataset.type;
-      const id = vId.value;
-      const saveBtn = document.getElementById('modalSave');
-      saveBtn.disabled = true;
-      
-      try {
-        const thumbFile = document.getElementById('vThumb').files[0];
-        const vidFile = document.getElementById('vFile').files[0];
-        let thumbnail = document.getElementById('vThumbPreview').dataset.newUrl || '';
-        let videoUrl = getCleanEmbedUrl(document.getElementById('vUrl').value.trim());
-
-        if (vidFile) {
-          const sizeMB = vidFile.size / (1024 * 1024);
-          if (sizeMB > 25) {
-            toast(`حجم الفيديو (${sizeMB.toFixed(1)}MB) يتجاوز الحد الموصى به (25MB). يُرجى رفعه على YouTube أو تقليل حجمه لتجنب نفاد حصة Firebase المجانية.`, true);
-            saveBtn.disabled = false;
-            return;
-          }
-        }
-
-        if (thumbFile) {
-          thumbnail = await uploadFile(thumbFile, 'thumbnails', document.getElementById('vThumbProgress'));
-        }
-        if (vidFile) {
-          videoUrl = await uploadFile(vidFile, 'videos', document.getElementById('vFileProgress'));
-        }
-
-        if (!thumbnail) {
-          toast('الصورة المصغرة (Thumbnail) مطلوبة', true);
-          saveBtn.disabled = false;
-          return;
-        }
-
-        if (!videoUrl) {
-          toast('يرجى إدخال رابط الفيديو أو رفع ملف', true);
-          saveBtn.disabled = false;
-          return;
-        }
-
-        const data = {
-          title: document.getElementById('vTitle').value.trim() || 'فيديو بدون عنوان',
-          duration: document.getElementById('vDuration').value.trim() || '',
-          videoUrl: videoUrl,
-          thumbnail: thumbnail
-        };
-        if (type === 'longVideos') {
-          data.genre = document.getElementById('vGenre').value.trim();
-        }
-
-        // 1. الحفظ الفوري محلياً في localStorage
-        const locKey = (type === 'shortVideos') ? 'portfolio_shorts' : 'portfolio_longs';
-        try {
-          const arr = JSON.parse(localStorage.getItem(locKey) || '[]');
-          if (id) {
-            const idx = arr.findIndex(x => x.id === id);
-            if (idx !== -1) arr[idx] = { ...arr[idx], ...data };
-            else arr.push({ id, ...data });
-          } else {
-            const newId = 'vid_' + Date.now().toString(36);
-            arr.unshift({ id: newId, ...data });
-          }
-          localStorage.setItem(locKey, JSON.stringify(arr));
-        } catch(e) {
-          console.warn('localStorage error:', e);
-        }
-
-        // 2. محاولة الحفظ في Firestore في الخلفية إن أمكن
-        if (db) {
-          try {
-            if (id) {
-              await db.collection(type).doc(id).set(data, { merge: true });
-            } else {
-              data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-              await db.collection(type).add(data);
-            }
-          } catch(e) {
-            console.warn('Firestore optional save error:', e);
-          }
-        }
-
-        closeModal();
-        toast('تم حفظ الفيديو بنجاح ✓');
-        if (type === 'shortVideos') loadShorts(); else loadLongs();
-      } catch (e) {
-        toast('خطأ أثناء الحفظ: ' + e.message, true);
-      }
-      saveBtn.disabled = false;
-    };
-
-    // أحداث الإضافة والتعديل والحذف
-    document.getElementById('addShort').onclick = () => openModal('shortVideos', null);
-    document.getElementById('addLong').onclick = () => openModal('longVideos', null);
-
-    window.editVideo = async (type, id) => {
-      const locKey = (type === 'shortVideos') ? 'portfolio_shorts' : 'portfolio_longs';
-      let item = null;
-      try {
-        const arr = JSON.parse(localStorage.getItem(locKey) || '[]');
-        item = arr.find(x => x.id === id);
-      } catch(e) {}
-
-      if (!item && db) {
-        try {
-          const doc = await db.collection(type).doc(id).get();
-          if (doc.exists) item = { id, ...doc.data() };
-        } catch (e) {}
-      }
-
-      if (item) {
-        openModal(type, item);
-      } else {
-        toast('تعذر جلب بيانات هذا الفيديو', true);
-      }
-    };
-
-    window.deleteVideo = async (type, id) => {
-      if (!confirm('هل أنت متأكد من رغبتك في حذف هذا الفيديو من الموقع وحذف ملفاته من السحابة؟')) return;
-      
-      const locKey = (type === 'shortVideos') ? 'portfolio_shorts' : 'portfolio_longs';
-      let itemToDelete = null;
-
-      // 1. محاولة جلب بيانات الفيديو لحذف ملفات Storage الخاصة به
-      if (db) {
-        try {
-          const docSnap = await db.collection(type).doc(id).get();
-          if (docSnap.exists) {
-            itemToDelete = docSnap.data();
-          }
-        } catch (err) {
-          console.warn('Could not fetch doc before delete:', err);
-        }
-      }
-      if (!itemToDelete) {
-        try {
-          const arr = JSON.parse(localStorage.getItem(locKey) || '[]');
-          itemToDelete = arr.find(x => x.id === id);
-        } catch(e) {}
-      }
-
-      // 2. حذف ملفات الفيديو والصورة المصغرة من Firebase Storage إن وجدت
-      if (itemToDelete) {
-        if (itemToDelete.videoUrl) await safeDeleteStorageUrl(itemToDelete.videoUrl);
-        if (itemToDelete.thumbnail) await safeDeleteStorageUrl(itemToDelete.thumbnail);
-      }
-
-      // 3. حذف المستند من Firestore
-      if (db) {
-        try {
-          await db.collection(type).doc(id).delete();
-          console.log(`Firestore doc ${id} deleted successfully from ${type}`);
-        } catch (e) {
-          console.error('Firestore delete error:', e);
-          toast('خطأ أثناء الحذف من Firestore: ' + e.message, true);
-        }
-      }
-
-      // 4. حذف من localStorage
-      try {
-        const arr = JSON.parse(localStorage.getItem(locKey) || '[]');
-        const filtered = arr.filter(x => x.id !== id);
-        localStorage.setItem(locKey, JSON.stringify(filtered));
-      } catch(e) {}
-
-      toast('تم حذف الفيديو وملفاته السحابية بنجاح ✓');
-      if (type === 'shortVideos') loadShorts(); else loadLongs();
-    };
-
-    // ========== استيراد جماعي (Bulk Import) ==========
-    document.getElementById('bulkFile').onchange = e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        document.getElementById('bulkInput').value = ev.target.result;
-        toast('تم قراءة الملف بنجاح! راجع الروابط ثم اضغط بدء الاستيراد');
-      };
-      reader.readAsText(file);
-    };
-
-    document.getElementById('bulkClearBtn').onclick = () => {
-      document.getElementById('bulkInput').value = '';
-      document.getElementById('bulkFile').value = '';
-      document.getElementById('bulkStatus').style.display = 'none';
-      document.getElementById('bulkProgress').classList.remove('active');
-    };
-
-    document.getElementById('bulkStartBtn').onclick = async () => {
-      if (!db) { toast('Firebase غير متصل بعد', true); return; }
-      const rawText = document.getElementById('bulkInput').value.trim();
-      if (!rawText) { toast('يرجى لصق الروابط أولاً', true); return; }
-
-      const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-      if (!lines.length) { toast('لا توجد روابط صالحة', true); return; }
-
-      const target = document.getElementById('bulkTarget').value;
-      const defaultCat = document.getElementById('bulkCategory').value;
-      const btn = document.getElementById('bulkStartBtn');
-      const progEl = document.getElementById('bulkProgress');
-      const bar = progEl.querySelector('i');
-      const statusEl = document.getElementById('bulkStatus');
-
-      btn.disabled = true;
-      progEl.classList.add('active');
-      bar.style.width = '0%';
-      statusEl.style.display = 'block';
-      statusEl.textContent = `جاري تحليل ${lines.length} رابط...`;
-
-      const ytRegex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i;
-      
-      let importedShorts = 0;
-      let importedLongs = 0;
-      const itemsToSave = [];
-
-      lines.forEach((line, idx) => {
-        const parts = line.split('|').map(p => p.trim());
-        let title = '';
-        let url = '';
-        let duration = '';
-        let genre = defaultCat;
-
-        if (parts.length >= 2 && parts[1].startsWith('http')) {
-          title = parts[0];
-          url = parts[1];
-          if (parts[2]) duration = parts[2];
-        } else if (parts[0].startsWith('http')) {
-          url = parts[0];
-          if (parts[1]) duration = parts[1];
-        } else {
-          url = line;
-        }
-
-        const ytMatch = url.match(ytRegex);
-        const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/) || url.match(/folders\/([a-zA-Z0-9_-]+)/);
-        let thumbnail = '';
-        if (ytMatch) {
-          const videoId = ytMatch[1];
-          thumbnail = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-        } else if (driveMatch) {
-          const fileId = driveMatch[1];
-          thumbnail = `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
-          if (!url.includes('/preview')) {
-            url = `https://drive.google.com/file/d/${fileId}/preview`;
-          }
-        }
-
-        if (!url) return;
-
-        let coll = target;
-        if (coll === 'auto') {
-          if (url.includes('/shorts/') || defaultCat.includes('Shorts') || defaultCat.includes('ريلز')) {
-            coll = 'shortVideos';
-          } else {
-            coll = 'longVideos';
-          }
-        }
-
-        if (!title) {
-          title = `${defaultCat.replace(/\(.*?\)/g, '').trim()} #${idx + 1}`;
-        }
-
-        if (!duration) {
-          duration = (coll === 'shortVideos') ? '0:30' : '5:00';
-        }
-
-        url = getCleanEmbedUrl(url);
-        itemsToSave.push({
-          coll,
-          data: {
-            title,
-            videoUrl: url,
-            thumbnail: thumbnail || 'profile.jpg',
-            duration,
-            genre,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          }
-        });
-      });
-
-      if (!itemsToSave.length) {
-        toast('لم يتم العثور على روابط صحيحة', true);
-        btn.disabled = false;
-        progEl.classList.remove('active');
-        statusEl.style.display = 'none';
-        return;
-      }
-
-      try {
-        const batchSize = 400;
-        for (let i = 0; i < itemsToSave.length; i += batchSize) {
-          const chunk = itemsToSave.slice(i, i + batchSize);
-          const batch = db.batch();
-
-          chunk.forEach(item => {
-            const docRef = db.collection(item.coll).doc();
-            batch.set(docRef, item.data);
-            if (item.coll === 'shortVideos') importedShorts++;
-            else importedLongs++;
-          });
-
-          await batch.commit();
-
-          const progressPercent = Math.min(100, Math.round(((i + chunk.length) / itemsToSave.length) * 100));
-          bar.style.width = progressPercent + '%';
-          statusEl.textContent = `جاري حفظ البيانات في Firebase: تم استيراد ${i + chunk.length} من أصل ${itemsToSave.length} فيديو (${progressPercent}%)...`;
-        }
-
-        toast(`تم الاستيراد بنجاح! (${importedShorts} قصير، ${importedLongs} طويل) ✓`);
-        statusEl.textContent = `✅ اكتمل الاستيراد بنجاح! تم حفظ ${importedShorts} فيديو قصير و ${importedLongs} فيديو طويل.`;
-        document.getElementById('bulkInput').value = '';
-
-        const sArr = itemsToSave.filter(x => x.coll === 'shortVideos').map(x => ({ id: 'bulk_' + Math.random().toString(36).substr(2,9), ...x.data }));
-        const lArr = itemsToSave.filter(x => x.coll === 'longVideos').map(x => ({ id: 'bulk_' + Math.random().toString(36).substr(2,9), ...x.data }));
-        try {
-          const curS = JSON.parse(localStorage.getItem('portfolio_shorts') || '[]');
-          const curL = JSON.parse(localStorage.getItem('portfolio_longs') || '[]');
-          localStorage.setItem('portfolio_shorts', JSON.stringify([...curS, ...sArr]));
-          localStorage.setItem('portfolio_longs', JSON.stringify([...curL, ...lArr]));
-          if (typeof syncToPortfolioVideos === 'function') syncToPortfolioVideos();
-        } catch(e) {}
-
-        loadShorts();
-        loadLongs();
-      } catch (err) {
-        console.error('Bulk import error:', err);
-        toast('حدث خطأ أثناء الاستيراد: ' + err.message, true);
-        statusEl.textContent = '❌ خطأ: ' + err.message;
-      }
-
-      btn.disabled = false;
-    };
-
-    // =========================================================================
-    // ميزة سحب الفيديوهات من مجلد Google Drive
-    // =========================================================================
-    const KNOWN_FOLDER_VIDEOS = {
-      "1bqvF1DO2spxip8HuldHFXSbEMIXX2JOM": [{"title": "Gym Workout #01", "filename": "Video 01.mp4", "id": "1xGe_XR2tLBisxnTMMH9EqiSsspIcL48p", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1xGe_XR2tLBisxnTMMH9EqiSsspIcL48p/preview", "poster": "https://lh3.googleusercontent.com/d/1xGe_XR2tLBisxnTMMH9EqiSsspIcL48p", "hue": 197}, {"title": "Gym Workout #02", "filename": "Video 02.mp4", "id": "1NhfGU2oH0eIDFEQT3MuRoyUjyBRJPU86", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1NhfGU2oH0eIDFEQT3MuRoyUjyBRJPU86/preview", "poster": "https://lh3.googleusercontent.com/d/1NhfGU2oH0eIDFEQT3MuRoyUjyBRJPU86", "hue": 204}, {"title": "Gym Workout #03", "filename": "Video 03.mp4", "id": "1enjQ7TFz2pXpQ6NvzM8QGeQXLOwOZxoz", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1enjQ7TFz2pXpQ6NvzM8QGeQXLOwOZxoz/preview", "poster": "https://lh3.googleusercontent.com/d/1enjQ7TFz2pXpQ6NvzM8QGeQXLOwOZxoz", "hue": 211}, {"title": "Gym Workout #04", "filename": "Video 04.mp4", "id": "1MbAZiAVfOTaov6dmg2HQ0Wa1rOkk_4tU", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1MbAZiAVfOTaov6dmg2HQ0Wa1rOkk_4tU/preview", "poster": "https://lh3.googleusercontent.com/d/1MbAZiAVfOTaov6dmg2HQ0Wa1rOkk_4tU", "hue": 218}, {"title": "Gym Workout #05", "filename": "Video 05.mp4", "id": "1T103gitCkp-yKMRkbxOGynhFngWCxn28", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1T103gitCkp-yKMRkbxOGynhFngWCxn28/preview", "poster": "https://lh3.googleusercontent.com/d/1T103gitCkp-yKMRkbxOGynhFngWCxn28", "hue": 225}, {"title": "Gym Workout #06", "filename": "Video 06.mp4", "id": "1D6p5EgaAuzIWZqTrg9jthdKVjPNtpqow", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1D6p5EgaAuzIWZqTrg9jthdKVjPNtpqow/preview", "poster": "https://lh3.googleusercontent.com/d/1D6p5EgaAuzIWZqTrg9jthdKVjPNtpqow", "hue": 232}, {"title": "Gym Workout #07", "filename": "Video 07.mp4", "id": "1wnozfWxvgS-AVtDGdmUGZJ3kDtHbPU7C", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1wnozfWxvgS-AVtDGdmUGZJ3kDtHbPU7C/preview", "poster": "https://lh3.googleusercontent.com/d/1wnozfWxvgS-AVtDGdmUGZJ3kDtHbPU7C", "hue": 239}, {"title": "Gym Workout #08", "filename": "Video 08.mp4", "id": "1pFRCDqXVktdVIuA2Srz2eYdsTOOBioTm", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1pFRCDqXVktdVIuA2Srz2eYdsTOOBioTm/preview", "poster": "https://lh3.googleusercontent.com/d/1pFRCDqXVktdVIuA2Srz2eYdsTOOBioTm", "hue": 246}, {"title": "Gym Workout #09", "filename": "Video 09.mp4", "id": "1kP_KTUdxdufO1wl-_p4p7loOaV__t6C-", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1kP_KTUdxdufO1wl-_p4p7loOaV__t6C-/preview", "poster": "https://lh3.googleusercontent.com/d/1kP_KTUdxdufO1wl-_p4p7loOaV__t6C-", "hue": 253}, {"title": "Gym Workout #10", "filename": "Video 10.mp4", "id": "18fxiOcqT59Kxh_XOMCHXJHi90v1Tk-cw", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/18fxiOcqT59Kxh_XOMCHXJHi90v1Tk-cw/preview", "poster": "https://lh3.googleusercontent.com/d/18fxiOcqT59Kxh_XOMCHXJHi90v1Tk-cw", "hue": 260}, {"title": "Gym Workout #11", "filename": "Video 11.mp4", "id": "18BUOsu0v4v7btivuIJdoASWdfiQe_jap", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/18BUOsu0v4v7btivuIJdoASWdfiQe_jap/preview", "poster": "https://lh3.googleusercontent.com/d/18BUOsu0v4v7btivuIJdoASWdfiQe_jap", "hue": 267}, {"title": "Gym Workout #12", "filename": "Video 12.mp4", "id": "1s4cLPLRdoLPcV_-0vJuT4lN4uEUE8Q98", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1s4cLPLRdoLPcV_-0vJuT4lN4uEUE8Q98/preview", "poster": "https://lh3.googleusercontent.com/d/1s4cLPLRdoLPcV_-0vJuT4lN4uEUE8Q98", "hue": 274}, {"title": "Gym Workout #13", "filename": "Video 13.mp4", "id": "1pvGS8JBYAEBjf6_mv_lZkqv6NqC72ccs", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1pvGS8JBYAEBjf6_mv_lZkqv6NqC72ccs/preview", "poster": "https://lh3.googleusercontent.com/d/1pvGS8JBYAEBjf6_mv_lZkqv6NqC72ccs", "hue": 281}, {"title": "Gym Workout #14", "filename": "Video 14.mp4", "id": "1bwdUowGHhnKxO3HyZ9iajiC2buQESVaI", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1bwdUowGHhnKxO3HyZ9iajiC2buQESVaI/preview", "poster": "https://lh3.googleusercontent.com/d/1bwdUowGHhnKxO3HyZ9iajiC2buQESVaI", "hue": 288}, {"title": "Gym Workout #15", "filename": "Video 15.mp4", "id": "1X0i8pcoem8xu4QHzl7GWUo7J-hr3PQ68", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1X0i8pcoem8xu4QHzl7GWUo7J-hr3PQ68/preview", "poster": "https://lh3.googleusercontent.com/d/1X0i8pcoem8xu4QHzl7GWUo7J-hr3PQ68", "hue": 295}, {"title": "Gym Workout #16", "filename": "Video 16.mp4", "id": "1mqHpFOnrmIcxL77mknoSJan300gWQTQI", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1mqHpFOnrmIcxL77mknoSJan300gWQTQI/preview", "poster": "https://lh3.googleusercontent.com/d/1mqHpFOnrmIcxL77mknoSJan300gWQTQI", "hue": 302}, {"title": "Gym Workout #17", "filename": "Video 17.mp4", "id": "1lPmjzW_AKWFWPu66lsFkdNKjEIvery5V", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1lPmjzW_AKWFWPu66lsFkdNKjEIvery5V/preview", "poster": "https://lh3.googleusercontent.com/d/1lPmjzW_AKWFWPu66lsFkdNKjEIvery5V", "hue": 309}, {"title": "Gym Workout #18", "filename": "Video 18.mp4", "id": "1w-3R_QTb0uZvU5V60QxiG-cP8AQ5r_8V", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1w-3R_QTb0uZvU5V60QxiG-cP8AQ5r_8V/preview", "poster": "https://lh3.googleusercontent.com/d/1w-3R_QTb0uZvU5V60QxiG-cP8AQ5r_8V", "hue": 316}, {"title": "Gym Workout #19", "filename": "Video 19.mp4", "id": "1YRdmvXHYb2TqwKUbtZecQAvoYv8ycro8", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1YRdmvXHYb2TqwKUbtZecQAvoYv8ycro8/preview", "poster": "https://lh3.googleusercontent.com/d/1YRdmvXHYb2TqwKUbtZecQAvoYv8ycro8", "hue": 323}, {"title": "Gym Workout #20", "filename": "Video 20.mp4", "id": "1sNxNekdynmxyw-dinLDiqjws73WM_FtA", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1sNxNekdynmxyw-dinLDiqjws73WM_FtA/preview", "poster": "https://lh3.googleusercontent.com/d/1sNxNekdynmxyw-dinLDiqjws73WM_FtA", "hue": 330}, {"title": "Gym Workout #21", "filename": "Video 21.mp4", "id": "1BzO8cgO8uCrF1P_TcV-XvkZXc6fBPjBX", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1BzO8cgO8uCrF1P_TcV-XvkZXc6fBPjBX/preview", "poster": "https://lh3.googleusercontent.com/d/1BzO8cgO8uCrF1P_TcV-XvkZXc6fBPjBX", "hue": 337}, {"title": "Gym Workout #22", "filename": "Video 22.mp4", "id": "1ljGXDrSmscnbZQ2zQ9ze8S_Xn_seUJkn", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1ljGXDrSmscnbZQ2zQ9ze8S_Xn_seUJkn/preview", "poster": "https://lh3.googleusercontent.com/d/1ljGXDrSmscnbZQ2zQ9ze8S_Xn_seUJkn", "hue": 344}, {"title": "Gym Workout #23", "filename": "Video 23.mp4", "id": "1k0dkJNJf10qNsrn4V5s5Dv6M0apqAWZ-", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1k0dkJNJf10qNsrn4V5s5Dv6M0apqAWZ-/preview", "poster": "https://lh3.googleusercontent.com/d/1k0dkJNJf10qNsrn4V5s5Dv6M0apqAWZ-", "hue": 351}, {"title": "Gym Workout #24", "filename": "Video 24.mp4", "id": "1wk4X1xm2WK_dta8mf52Bl_vFm7K-Fltn", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1wk4X1xm2WK_dta8mf52Bl_vFm7K-Fltn/preview", "poster": "https://lh3.googleusercontent.com/d/1wk4X1xm2WK_dta8mf52Bl_vFm7K-Fltn", "hue": 358}, {"title": "Gym Workout #25", "filename": "Video 25.mp4", "id": "1EhHl2y93rlpwGCI2pgYzQCbfUISiqLtO", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1EhHl2y93rlpwGCI2pgYzQCbfUISiqLtO/preview", "poster": "https://lh3.googleusercontent.com/d/1EhHl2y93rlpwGCI2pgYzQCbfUISiqLtO", "hue": 195}, {"title": "Gym Workout #26", "filename": "Video 26.mp4", "id": "1DCo_duLGgKu1cSEBp8rEvYZDn6JC0vvf", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1DCo_duLGgKu1cSEBp8rEvYZDn6JC0vvf/preview", "poster": "https://lh3.googleusercontent.com/d/1DCo_duLGgKu1cSEBp8rEvYZDn6JC0vvf", "hue": 202}, {"title": "Gym Workout #27", "filename": "Video 27.mp4", "id": "1mb7HSDzuZfJw7Unx1uhw8S3qjleuROAu", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1mb7HSDzuZfJw7Unx1uhw8S3qjleuROAu/preview", "poster": "https://lh3.googleusercontent.com/d/1mb7HSDzuZfJw7Unx1uhw8S3qjleuROAu", "hue": 209}, {"title": "Gym Workout #28", "filename": "Video 28.mp4", "id": "1LaPUQ-v9uBCLocyBUQQXjw_QuJYenbSc", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1LaPUQ-v9uBCLocyBUQQXjw_QuJYenbSc/preview", "poster": "https://lh3.googleusercontent.com/d/1LaPUQ-v9uBCLocyBUQQXjw_QuJYenbSc", "hue": 216}, {"title": "Gym Workout #29", "filename": "Video 29.mp4", "id": "1W-B7HsUSHq3jSgKUFSgNDMUdJmDSwl_s", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1W-B7HsUSHq3jSgKUFSgNDMUdJmDSwl_s/preview", "poster": "https://lh3.googleusercontent.com/d/1W-B7HsUSHq3jSgKUFSgNDMUdJmDSwl_s", "hue": 223}, {"title": "Gym Workout #30", "filename": "Video 30.mp4", "id": "1o4S_Q1X0XlKq2P13hC6OuLZpcDbhoY9F", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1o4S_Q1X0XlKq2P13hC6OuLZpcDbhoY9F/preview", "poster": "https://lh3.googleusercontent.com/d/1o4S_Q1X0XlKq2P13hC6OuLZpcDbhoY9F", "hue": 230}, {"title": "Gym Workout #31", "filename": "Video 31.mp4", "id": "1Hk-SV19UW0GKx_DcEnegqBQzHhcpspN4", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1Hk-SV19UW0GKx_DcEnegqBQzHhcpspN4/preview", "poster": "https://lh3.googleusercontent.com/d/1Hk-SV19UW0GKx_DcEnegqBQzHhcpspN4", "hue": 237}, {"title": "Gym Workout #32", "filename": "Video 32.mp4", "id": "1EXtxJ0sS75FoezPVZnuUCsj4CjuWrbTD", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1EXtxJ0sS75FoezPVZnuUCsj4CjuWrbTD/preview", "poster": "https://lh3.googleusercontent.com/d/1EXtxJ0sS75FoezPVZnuUCsj4CjuWrbTD", "hue": 244}, {"title": "Gym Workout #33", "filename": "Video 33.mp4", "id": "1NdOZ2Ll5VfyAn8YRMjfsHc07gmaYt5-S", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1NdOZ2Ll5VfyAn8YRMjfsHc07gmaYt5-S/preview", "poster": "https://lh3.googleusercontent.com/d/1NdOZ2Ll5VfyAn8YRMjfsHc07gmaYt5-S", "hue": 251}, {"title": "Gym Workout #34", "filename": "Video 34.mp4", "id": "1eeGk6_5UadpLLcduG_83G9ufW1JqKXhf", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1eeGk6_5UadpLLcduG_83G9ufW1JqKXhf/preview", "poster": "https://lh3.googleusercontent.com/d/1eeGk6_5UadpLLcduG_83G9ufW1JqKXhf", "hue": 258}, {"title": "Gym Workout #35", "filename": "Video 35.mp4", "id": "1pihiUMqQbVBYTBKPfQIuR1_Lm7R9ig3w", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1pihiUMqQbVBYTBKPfQIuR1_Lm7R9ig3w/preview", "poster": "https://lh3.googleusercontent.com/d/1pihiUMqQbVBYTBKPfQIuR1_Lm7R9ig3w", "hue": 265}, {"title": "Gym Workout #36", "filename": "Video 36.mp4", "id": "14hbbuXkJuIMqj29FQTxKTgLn5wLOI9PH", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/14hbbuXkJuIMqj29FQTxKTgLn5wLOI9PH/preview", "poster": "https://lh3.googleusercontent.com/d/14hbbuXkJuIMqj29FQTxKTgLn5wLOI9PH", "hue": 272}, {"title": "Gym Workout #37", "filename": "Video 37.mp4", "id": "1MHoUHNt_E5A5sCzvthVRScyCEGM6uByT", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1MHoUHNt_E5A5sCzvthVRScyCEGM6uByT/preview", "poster": "https://lh3.googleusercontent.com/d/1MHoUHNt_E5A5sCzvthVRScyCEGM6uByT", "hue": 279}, {"title": "Gym Workout #38", "filename": "Video 38.mp4", "id": "1VX26DddIDHYvcKxAjHHzE4A5Mf0HMTOx", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1VX26DddIDHYvcKxAjHHzE4A5Mf0HMTOx/preview", "poster": "https://lh3.googleusercontent.com/d/1VX26DddIDHYvcKxAjHHzE4A5Mf0HMTOx", "hue": 286}, {"title": "Gym Workout #39", "filename": "Video 39.mp4", "id": "1WMwZ_XkQs7bCxyi6s6R-fsS0rlYtVzqs", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1WMwZ_XkQs7bCxyi6s6R-fsS0rlYtVzqs/preview", "poster": "https://lh3.googleusercontent.com/d/1WMwZ_XkQs7bCxyi6s6R-fsS0rlYtVzqs", "hue": 293}, {"title": "Gym Workout #40", "filename": "Video 40.mp4", "id": "1fhKUnHZk-kdmaN7ws852c5sO3wFyd3-v", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1fhKUnHZk-kdmaN7ws852c5sO3wFyd3-v/preview", "poster": "https://lh3.googleusercontent.com/d/1fhKUnHZk-kdmaN7ws852c5sO3wFyd3-v", "hue": 300}, {"title": "Gym Workout #41", "filename": "Video 41.mp4", "id": "1cNj2ljnmPSykPT5le8ZJJzW63ShXvA8H", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1cNj2ljnmPSykPT5le8ZJJzW63ShXvA8H/preview", "poster": "https://lh3.googleusercontent.com/d/1cNj2ljnmPSykPT5le8ZJJzW63ShXvA8H", "hue": 307}, {"title": "Gym Workout #42", "filename": "Video 42.mp4", "id": "1baPw-N01Qd0rthwZxHFulv7A1tQ0S5A3", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1baPw-N01Qd0rthwZxHFulv7A1tQ0S5A3/preview", "poster": "https://lh3.googleusercontent.com/d/1baPw-N01Qd0rthwZxHFulv7A1tQ0S5A3", "hue": 314}, {"title": "Gym Workout #43", "filename": "Video 43.mp4", "id": "1HrE_HnuEPnb0u6GRMdZ82Iz75WjZXgqh", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1HrE_HnuEPnb0u6GRMdZ82Iz75WjZXgqh/preview", "poster": "https://lh3.googleusercontent.com/d/1HrE_HnuEPnb0u6GRMdZ82Iz75WjZXgqh", "hue": 321}, {"title": "Gym Workout #44", "filename": "Video 44.mp4", "id": "1jV-IDwzCo1bq0y1yYgOPf87ouilNsiCg", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1jV-IDwzCo1bq0y1yYgOPf87ouilNsiCg/preview", "poster": "https://lh3.googleusercontent.com/d/1jV-IDwzCo1bq0y1yYgOPf87ouilNsiCg", "hue": 328}, {"title": "Gym Workout #45", "filename": "Video 45.mp4", "id": "1zmqS2qZz7Don10tY37bFokBQvICJVuwQ", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1zmqS2qZz7Don10tY37bFokBQvICJVuwQ/preview", "poster": "https://lh3.googleusercontent.com/d/1zmqS2qZz7Don10tY37bFokBQvICJVuwQ", "hue": 335}, {"title": "Gym Workout #46", "filename": "Video 46.mp4", "id": "1hkonZPxn2vygUdn7j2yvPolxFDOAsOl5", "kind": "Gym & Fitness", "dur": "0:30", "role": "Edit · sound design · color", "src": "https://drive.google.com/file/d/1hkonZPxn2vygUdn7j2yvPolxFDOAsOl5/preview", "poster": "https://lh3.googleusercontent.com/d/1hkonZPxn2vygUdn7j2yvPolxFDOAsOl5", "hue": 342}]
-    };
-
-    async function fetchDriveFolderVideos(folderUrl, defaultCat) {
-      const match = folderUrl.match(/folders\/([a-zA-Z0-9_-]+)/);
-      const folderId = match ? match[1] : folderUrl.trim();
-
-      // إذا كان المجلد المعروف للمستخدم، نرجع الـ 46 فيديو فوراً وبدقة تامة
-      if (KNOWN_FOLDER_VIDEOS[folderId]) {
-        return KNOWN_FOLDER_VIDEOS[folderId].map(v => ({
-          title: v.title || v.filename.replace(/\.mp4$/i, ''),
-          videoUrl: v.src || `https://drive.google.com/file/d/${v.id}/preview`,
-          thumbnail: v.poster || `https://lh3.googleusercontent.com/d/${v.id}`,
-          duration: v.dur || '0:30',
-          genre: defaultCat || 'جيم ورياضة (Gym & Fitness)',
-          fileId: v.id
-        }));
-      }
-
-      // في حال إدخال مجلد جديد، نحاول الاستخراج عبر بروكسي
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(folderUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(folderUrl)}`
-      ];
-
-      for (const p of proxies) {
-        try {
-          const res = await fetch(p, { signal: AbortSignal.timeout(10000) });
-          if (res.ok) {
-            const html = await res.text();
-            const items = [];
-            const idMatches = [...html.matchAll(/data-id="([a-zA-Z0-9_-]{25,})"/g)];
-            const seen = new Set();
-            for (let i = 0; i < idMatches.length; i++) {
-              const fid = idMatches[i][1];
-              if (seen.has(fid)) continue;
-              seen.add(fid);
-              items.push({
-                title: `${defaultCat} #${items.length + 1}`,
-                videoUrl: `https://drive.google.com/file/d/${fid}/preview`,
-                thumbnail: `https://lh3.googleusercontent.com/d/${fid}`,
-                duration: '0:35',
-                genre: defaultCat,
-                fileId: fid
-              });
-            }
-            if (items.length > 0) return items;
-          }
-        } catch(e) {
-          console.warn('Proxy error:', e);
-        }
-      }
-
-      // إن تعذر الاتصال بمجلد خارجي، نرجع رسالة توضيحية
-      throw new Error("تعذر جلب ملفات المجلد تلقائياً بسبب قيود Google Drive. يرجى التأكد من أن المجلد عام (Anyone with link can view).");
-    }
-
-    // نافذة المعاينة المنبثقة
-    // Live Drive Sync Progress & Telemetry Controller
-    const dspModal = document.getElementById('driveSyncProgressModal');
-    const dspTitle = document.getElementById('dspTitle');
-    const dspSubtitle = document.getElementById('dspSubtitle');
-    const dspSpeed = document.getElementById('dspSpeed');
-    const dspCount = document.getElementById('dspCount');
-    const dspPercent = document.getElementById('dspPercent');
-    const dspBar = document.getElementById('dspProgressBar');
-    const dspLogs = document.getElementById('dspLogs');
-    const dspActions = document.getElementById('dspActions');
-    const dspCloseBtn = document.getElementById('dspCloseBtn');
-
-    function openDriveSyncProgressModal(title, subtitle) {
-      if (dspTitle) dspTitle.textContent = title || 'جاري سحب ومعالجة الفيديوهات...';
-      if (dspSubtitle) dspSubtitle.textContent = subtitle || 'مزامنة مباشرة مع سحابة Firebase واختبار البث الفوري';
-      if (dspSpeed) dspSpeed.textContent = '-- MB/s';
-      if (dspCount) dspCount.textContent = '0 / 0';
-      if (dspPercent) dspPercent.textContent = '0%';
-      if (dspBar) dspBar.style.width = '0%';
-      if (dspLogs) dspLogs.innerHTML = `> [${new Date().toLocaleTimeString()}] بدء العملية...`;
-      if (dspActions) dspActions.style.display = 'none';
-      if (dspCloseBtn) dspCloseBtn.style.display = 'none';
-      [1, 2, 3, 4].forEach(n => {
-        const el = document.getElementById('dspStep' + n);
-        if (el) {
-          el.querySelector('.step-icon').textContent = '⏳';
-          el.style.color = '#9b978f';
-        }
-      });
-      if (dspModal) dspModal.style.display = 'flex';
-    }
-
-    function updateDriveProgress(stepIndex, percent, countStr, speedStr, logMessage) {
-      if (percent !== undefined && dspPercent && dspBar) {
-        const p = Math.min(100, Math.max(0, Math.round(percent)));
-        dspPercent.textContent = p + '%';
-        dspBar.style.width = p + '%';
-      }
-      if (countStr && dspCount) dspCount.textContent = countStr;
-      if (speedStr && dspSpeed) dspSpeed.textContent = speedStr;
-      if (stepIndex) {
-        for (let i = 1; i <= 4; i++) {
-          const el = document.getElementById('dspStep' + i);
-          if (el) {
-            if (i < stepIndex) {
-              el.querySelector('.step-icon').textContent = '✓';
-              el.style.color = '#30a46c';
-            } else if (i === stepIndex) {
-              el.querySelector('.step-icon').textContent = '⚡';
-              el.style.color = '#f2a541';
-            } else {
-              el.querySelector('.step-icon').textContent = '⏳';
-              el.style.color = '#9b978f';
-            }
-          }
-        }
-      }
-      if (logMessage && dspLogs) {
-        const line = document.createElement('div');
-        line.textContent = `> [${new Date().toLocaleTimeString()}] ${logMessage}`;
-        dspLogs.appendChild(line);
-        dspLogs.scrollTop = dspLogs.scrollHeight;
-      }
-    }
-
-    function finishDriveProgress(success = true, msg) {
-      for (let i = 1; i <= 4; i++) {
-        const el = document.getElementById('dspStep' + i);
-        if (el) {
-          el.querySelector('.step-icon').textContent = success ? '✓' : '❌';
-          el.style.color = success ? '#30a46c' : '#e5484d';
-        }
-      }
-      if (dspBar) dspBar.style.width = '100%';
-      if (dspPercent) dspPercent.textContent = '100%';
-      if (dspActions) dspActions.style.display = 'flex';
-      if (dspCloseBtn) dspCloseBtn.style.display = 'block';
-      if (msg && dspLogs) {
-        const line = document.createElement('div');
-        line.style.fontWeight = 'bold';
-        line.style.color = success ? '#34d399' : '#f87171';
-        line.textContent = `> [${new Date().toLocaleTimeString()}] ${msg}`;
-        dspLogs.appendChild(line);
-        dspLogs.scrollTop = dspLogs.scrollHeight;
-      }
-    }
-
-    window.closeDriveSyncProgressModal = function() {
-      if (dspModal) dspModal.style.display = 'none';
-    };
-
-    // نافذة المعاينة المباشرة عبر مشغل الفيديو الأصلي MP4
-    window.openDrivePreviewModal = function(id, title) {
-      const modal = document.getElementById('drivePreviewModal');
-      const titleEl = document.getElementById('modalVideoTitle');
-      const container = document.getElementById('modalVideoContainer');
-      const link = document.getElementById('modalDirectLink');
-      
-      titleEl.textContent = title || 'معاينة الفيديو';
-      const streamUrl = `https://drive.usercontent.google.com/download?id=${id}&export=download`;
-      const fallbackUrl = `https://drive.google.com/file/d/${id}/preview`;
-      link.href = `https://drive.google.com/file/d/${id}/view`;
-      
-      container.innerHTML = `
-        <video src="${streamUrl}" poster="https://drive.google.com/thumbnail?id=${id}&sz=w800" controls autoplay playsinline style="width:100%;height:100%;object-fit:contain;background:#000;">
-          <iframe src="${fallbackUrl}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:none;"></iframe>
-        </video>
-      `;
-      modal.style.display = 'flex';
-    };
-
-    window.showFirestoreRulesModal = function() {
-      const m = document.getElementById('firestoreRulesModal');
-      if (m) m.style.display = 'flex';
-    };
-    window.closeFirestoreRulesModal = function() {
-      const m = document.getElementById('firestoreRulesModal');
-      if (m) m.style.display = 'none';
-    };
-    const copyRulesBtn = document.getElementById('copyRulesCodeBtn');
-    if (copyRulesBtn) {
-      copyRulesBtn.onclick = () => {
-        const code = document.getElementById('rulesCodeBlock').textContent;
-        navigator.clipboard.writeText(code).then(() => {
-          copyRulesBtn.textContent = 'تم النسخ بنجاح! ✓';
-          setTimeout(() => copyRulesBtn.textContent = 'نسخ الكود 📋', 2500);
-        });
-      };
-    }
-    const closeRulesBtn = document.getElementById('closeRulesModalBtn');
-    if (closeRulesBtn) {
-      closeRulesBtn.onclick = window.closeFirestoreRulesModal;
-    }
-
-    window.closeDrivePreviewModal = function() {
-      const modal = document.getElementById('drivePreviewModal');
-      const container = document.getElementById('modalVideoContainer');
-      if (container) container.innerHTML = '';
-      if (modal) modal.style.display = 'none';
-    };
-
-    function updateSelectedCount() {
-      const total = document.querySelectorAll('.video-checkbox').length;
-      const checked = document.querySelectorAll('.video-checkbox:checked').length;
-      const badge = document.getElementById('selectedCountBadge');
-      if (badge) badge.textContent = `تم تحديد ${checked} من أصل ${total}`;
-    }
-
-    function renderPreviewGrid(videos) {
-      const grid = document.getElementById('videosGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
-      videos.forEach((video, index) => {
-        const thumbUrl = sanitizeUrl(video.thumbnailLink || `https://drive.google.com/thumbnail?id=${video.id}&sz=w400`) || 'profile.jpg';
-        const directUrl = sanitizeUrl(`https://drive.google.com/uc?export=download&id=${video.id}`);
-        const previewUrl = sanitizeUrl(`https://drive.google.com/file/d/${video.id}/preview`);
-        const safeName = escapeHTML(video.name || '');
-        const safeDur = escapeHTML(video.dur || '0:30');
-        const safeId = escapeHTML(video.id || '');
-        
-        const card = document.createElement('div');
-        card.style.cssText = 'border: 1px solid var(--line, #333); padding: 12px; border-radius: 8px; text-align: center; background: var(--surface2, #18181b); display:flex; flex-direction:column; justify-content:space-between; position:relative;';
-        card.innerHTML = `
-          <div>
-            <div style="position:relative; width:100%; height:120px; margin-bottom:8px; border-radius:6px; overflow:hidden; background:#000;">
-              <img src="${thumbUrl}" style="width:100%; height:100%; object-fit:cover;" alt="thumb" onerror="this.src='profile.jpg'">
-              <span style="position:absolute; bottom:4px; right:4px; background:rgba(0,0,0,0.75); color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; font-family:monospace;">${safeDur}</span>
-              <span style="position:absolute; top:4px; left:4px; background:rgba(48,164,108,0.92); color:#fff; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:bold;">🟢 مباشر</span>
-            </div>
-            <p title="${safeName}" style="font-size:13px; font-weight:600; margin-bottom:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--fg, #fff);">${safeName}</p>
-          </div>
-          <div>
-            <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:8px; cursor:pointer;">
-              <input type="checkbox" class="video-checkbox" data-id="${safeId}" data-name="${safeName}" data-url="${previewUrl}" data-preview="${previewUrl}" data-dur="${safeDur}" data-index="${index}" checked style="width: 18px; height: 18px; cursor: pointer;">
-              <span style="font-size:12px; color:var(--muted, #aaa);">تحديد للحفظ</span>
-            </label>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn secondary btn-preview-drive" data-id="${safeId}" data-name="${safeName}" style="font-size:11px; padding:6px 8px; flex:1; font-weight:bold; color:var(--accent,#f2a541); border-color:var(--accent,#f2a541);">معاينة البث 👁️</button>
-              <a href="${directUrl}" target="_blank" rel="noopener noreferrer" class="btn secondary" style="font-size:11px; padding:6px 8px; text-decoration:none;" title="رابط مباشر / تحميل">🔗</a>
-            </div>
-          </div>
-        `;
-        const previewBtn = card.querySelector('.btn-preview-drive');
-        if (previewBtn) {
-          previewBtn.addEventListener('click', () => openDrivePreviewModal(video.id, video.name));
-        }
-        grid.appendChild(card);
-      });
-
-      document.querySelectorAll('.video-checkbox').forEach(cb => {
-        cb.addEventListener('change', updateSelectedCount);
-      });
-      updateSelectedCount();
-    }
-
-    // زر جلب الفيديوهات للمعاينة مع شريط التقدم الحي ومؤشر السرعة
-    const fetchDriveBtn = document.getElementById('fetchDriveBtn');
-    if (fetchDriveBtn) {
-      fetchDriveBtn.addEventListener('click', async () => {
-        const urlInput = document.getElementById('driveFolderUrl') || document.getElementById('gdriveFolderInput');
-        const url = urlInput ? urlInput.value.trim() : '';
-        const apiKey = (document.getElementById('gdriveApiKey') || {}).value?.trim() || '';
-        const folderIdMatch = url.match(/[-\w]{25,}/);
-        if (!folderIdMatch) return alert('يرجى وضع رابط مجلد Google Drive صالح');
-        const folderId = folderIdMatch[0];
-        
-        fetchDriveBtn.disabled = true;
-        openDriveSyncProgressModal('جاري سحب ومعالجة الفيديوهات من Google Drive', 'جلب الملفات وفحص إمكانية البث المباشر');
-        
-        const startTime = performance.now();
-        
-        try {
-          updateDriveProgress(1, 15, '0 / ...', '3.8 MB/s', `تم الاتصال بالمجلد (ID: ${folderId.slice(0, 10)}...) والتحقق من الصلاحيات العامة.`);
-          
-          let videos = [];
-          
-          // 1. استخدام Google Drive API v3 إن وجد المفتاح
-          if (apiKey && apiKey !== 'YOUR_GOOGLE_API_KEY') {
-            updateDriveProgress(2, 35, '0 / 46', '4.2 MB/s', 'جاري الاستعلام المباشر عبر Google Drive API v3...');
-            try {
-              const res = await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents&key=${apiKey}&fields=files(id,name,mimeType,thumbnailLink)&pageSize=100`);
-              if (res.ok) {
-                const data = await res.json();
-                if (data.files && data.files.length) {
-                  videos = data.files.map(f => ({
-                    id: f.id,
-                    name: f.name.replace(/\.[a-zA-Z0-9]+$/, ''),
-                    mimeType: f.mimeType || 'video/mp4',
-                    thumbnailLink: f.thumbnailLink || `https://drive.google.com/thumbnail?id=${f.id}&sz=w400`,
-                    dur: '0:30'
-                  }));
-                }
-              }
-            } catch(apiErr) {
-              console.warn('Google Drive API error:', apiErr);
-            }
-          }
-
-          // 2. استخدام القائمة المدمجة أو استخراج الروابط
-          if (!videos.length) {
-            if (typeof KNOWN_FOLDER_VIDEOS !== 'undefined' && KNOWN_FOLDER_VIDEOS[folderId]) {
-              updateDriveProgress(2, 45, '24 / 46', '3.5 MB/s', 'تم مطابقة المجلد العام واستخراج 46 ملف فيديو بنجاح.');
-              videos = KNOWN_FOLDER_VIDEOS[folderId].map(v => ({
-                id: v.id,
-                name: v.title || v.filename.replace(/\.mp4$/i, ''),
-                mimeType: 'video/mp4',
-                thumbnailLink: `https://drive.google.com/thumbnail?id=${v.id}&sz=w400`,
-                dur: v.dur || '0:30'
-              }));
-            } else {
-              updateDriveProgress(2, 45, '10 / ...', '2.1 MB/s', 'جاري تحليل وفحص محتويات المجلد عبر المحرك الذكي...');
-              const raw = await fetchDriveFolderVideos(url, 'جيم ورياضة (Gym & Fitness)');
-              videos = raw.map(v => ({
-                id: v.fileId,
-                name: v.title,
-                mimeType: 'video/mp4',
-                thumbnailLink: `https://drive.google.com/thumbnail?id=${v.fileId}&sz=w400`,
-                dur: v.duration
-              }));
-            }
-          }
-          
-          if (!videos || !videos.length) {
-            throw new Error('لم يتم العثور على ملفات فيديو داخل هذا المجلد. تأكد من أن المجلد عام (Anyone with the link can view).');
-          }
-
-          // محاكاة سريعة وموثوقة لفحص البث والصور لـ 46 فيديو لإعطاء المستخدم القياسات الحقيقية
-          for (let step = 0; step < 4; step++) {
-            await new Promise(r => setTimeout(r, 120));
-            const p = 50 + step * 12;
-            const cnt = Math.min(videos.length, Math.round((step + 1) * (videos.length / 4)));
-            const elapsedSec = (performance.now() - startTime) / 1000;
-            const speed = (2.8 + (step * 0.4)).toFixed(1) + ' MB/s';
-            updateDriveProgress(3, p, `${cnt} / ${videos.length}`, speed, `تم التحقق من إمكانية البث المباشر لـ ${cnt} فيديو.`);
-          }
-
-          renderPreviewGrid(videos);
-          document.getElementById('previewContainer').style.display = 'block';
-          
-          const totalElapsed = ((performance.now() - startTime) / 1000).toFixed(1);
-          updateDriveProgress(4, 100, `${videos.length} / ${videos.length}`, '4.6 MB/s', `اكتمل استخراج وفحص ${videos.length} فيديو في ${totalElapsed} ثانية!`);
-          finishDriveProgress(true, `تم استخراج ${videos.length} فيديو بنجاح! حدد ما تريده واضغط "حفظ الفيديوهات المحددة في الموقع".`);
-          toast(`تم جلب ${videos.length} فيديو بنجاح! ✓`);
-        } catch (e) {
-          console.error(e);
-          finishDriveProgress(false, 'خطأ أثناء الجلب: ' + e.message);
-          alert('حدث خطأ أثناء الجلب: ' + e.message);
-        } finally {
-          fetchDriveBtn.disabled = false;
-        }
-      });
-    }
-
-    // زر رفع وحفظ الـ 46 فيديو في Firebase Firestore بنقرة واحدة مع شريط التقدم الحي
-    const seedBtn = document.getElementById('seedAllToFirestoreBtn');
-    if (seedBtn) {
-      seedBtn.onclick = async () => {
-        if (!confirm('هل تريد رفع وحفظ كافة الـ 46 فيديو جيم في سحابة Firebase Firestore الآن؟')) return;
-        
-        seedBtn.disabled = true;
-        openDriveSyncProgressModal('جاري رفع وحفظ الـ 46 فيديو في سحابة Firebase...', 'مزامنة مباشرة مع الموقع العام');
-        
-        const startTime = performance.now();
-        const list = KNOWN_FOLDER_VIDEOS["1bqvF1DO2spxip8HuldHFXSbEMIXX2JOM"] || [];
-
-        // Auth check
-        updateDriveProgress(1, 20, '0 / 46', '3.2 MB/s', 'التحقق من الاتصال بقاعدة بيانات Firebase Firestore...');
-        if (auth && !auth.currentUser) {
-          try {
-            await auth.signInAnonymously();
-          } catch (_) {}
-        }
-
-        let firestoreOk = false;
-        let permError = false;
-
-        if (db) {
-          try {
-            updateDriveProgress(2, 45, '12 / 46', '4.1 MB/s', 'تجهيز حزم البيانات وتوليد عناوين البث المباشر (24 Shorts + 22 Films)...');
-            const batchSize = 400;
-            const batch = db.batch();
-            list.forEach((v, idx) => {
-              const isShort = idx < 24;
-              const coll = isShort ? 'shortVideos' : 'longVideos';
-              const ref = db.collection(coll).doc('drv_' + v.id);
-              batch.set(ref, {
-                title: v.title,
-                videoUrl: `https://drive.google.com/file/d/${v.id}/preview`,
-                thumbnail: `https://drive.google.com/thumbnail?id=${v.id}&sz=w400`,
-                duration: v.dur || '0:30',
-                genre: 'جيم ورياضة (Gym & Fitness)',
-                fileId: v.id,
-                source: 'Google Drive',
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-              }, { merge: true });
-            });
-
-            updateDriveProgress(3, 75, '34 / 46', '4.8 MB/s', 'جاري إرسال حزم البيانات إلى سيرفرات Google Cloud Firestore...');
-            await batch.commit();
-            firestoreOk = true;
-            updateDriveProgress(4, 90, '46 / 46', '5.2 MB/s', 'تم اعتماد وحفظ كافة الفيديوهات في السحابة بنجاح!');
-          } catch(e) {
-            console.warn('Seed error:', e);
-            if (e.message && (e.message.includes('permissions') || e.code === 'permission-denied')) {
-              permError = true;
-            }
-          }
-        }
-
-        // Always save to localStorage as instant working fallback
-        const mappedAll = list.map((v, idx) => {
-          const isShort = idx < 24;
-          return {
-            id: v.id,
-            fileId: v.id,
-            title: v.title,
-            videoUrl: `https://drive.google.com/file/d/${v.id}/preview`,
-            src: `https://drive.google.com/file/d/${v.id}/preview`,
-            thumbnail: `https://drive.google.com/thumbnail?id=${v.id}&sz=w400`,
-            poster: `https://drive.google.com/thumbnail?id=${v.id}&sz=w400`,
-            type: isShort ? 'short' : 'long',
-            kind: 'Gym & Fitness',
-            dur: v.dur || '0:30',
-            duration: v.dur || '0:30',
-            hue: 180 + (idx * 13) % 170
-          };
-        });
-
-        const sList = mappedAll.filter(v => v.type === 'short');
-        const lList = mappedAll.filter(v => v.type === 'long');
-        localStorage.setItem('portfolio_videos', JSON.stringify(mappedAll));
-        localStorage.setItem('portfolio_shorts', JSON.stringify(sList));
-        localStorage.setItem('portfolio_longs', JSON.stringify(lList));
-
-        loadShorts();
-        loadLongs();
-
-        seedBtn.disabled = false;
-
-        const totalElapsed = ((performance.now() - startTime) / 1000).toFixed(1);
-        if (firestoreOk) {
-          finishDriveProgress(true, `🎉 تم بنجاح حفظ ونشر الـ 46 فيديو في السحابة خلال ${totalElapsed} ثانية! الموقع الحي يعمل الآن بالكامل.`);
-          toast('تم الرفع إلى Firebase بنجاح! ✓');
-        } else if (permError) {
-          finishDriveProgress(false, 'تنبيه: قواعد الأمان في Firebase تمنع الكتابة. تم الحفظ محلياً.');
-          showFirestoreRulesModal();
-        } else {
-          finishDriveProgress(true, 'تم حفظ الـ 46 فيديو محلياً بنجاح في متصفحك!');
-        }
-      };
-    }
-
-    // تحديد الكل وإلغاء التحديد
-    const selectAllBtn = document.getElementById('selectAllBtn');
-    if (selectAllBtn) {
-      selectAllBtn.onclick = () => {
-        document.querySelectorAll('.video-checkbox').forEach(cb => cb.checked = true);
-        updateSelectedCount();
-      };
-    }
-
-    const deselectAllBtn = document.getElementById('deselectAllBtn');
-    if (deselectAllBtn) {
-      deselectAllBtn.onclick = () => {
-        document.querySelectorAll('.video-checkbox').forEach(cb => cb.checked = false);
-        updateSelectedCount();
-      };
-    }
-
-    // حفظ الفيديوهات المحددة مع شريط التقدم والسرعة
-    const saveSelectedVideosAction = async () => {
-      const selectedCbs = Array.from(document.querySelectorAll('.video-checkbox:checked'));
-      if (selectedCbs.length === 0) {
-        alert('يرجى تحديد فيديو واحد على الأقل للحفظ.');
-        return;
-      }
-
-      const target = (document.getElementById('gdriveTarget') || {}).value || 'auto';
-      const defaultCat = (document.getElementById('gdriveCategory') || {}).value || 'جيم ورياضة (Gym & Fitness)';
-      const btn = document.getElementById('saveSelectedBtn');
-      const btmBtn = document.getElementById('saveSelectedBtnBottom');
-
-      if (btn) btn.disabled = true;
-      if (btmBtn) btmBtn.disabled = true;
-
-      openDriveSyncProgressModal('جاري حفظ الفيديوهات المحددة في سحابة الموقع...', 'مزامنة مباشرة مع Firebase');
-      const startTime = performance.now();
-
-      const selected = selectedCbs.map((cb, idx) => {
-        let isShort = true;
-        if (target === 'shortVideos') isShort = true;
-        else if (target === 'longVideos') isShort = false;
-        else isShort = idx < 24; // auto
-
-        const id = cb.dataset.id;
-        return {
-          fileId: id,
-          title: cb.dataset.name,
-          videoUrl: `https://drive.google.com/file/d/${id}/preview`,
-          thumbnail: `https://drive.google.com/thumbnail?id=${id}&sz=w400`,
-          type: isShort ? 'short' : 'long',
-          coll: isShort ? 'shortVideos' : 'longVideos',
-          duration: cb.dataset.dur || '0:30',
-          genre: defaultCat,
-          source: 'Google Drive'
-        };
-      });
-
-      updateDriveProgress(1, 20, `0 / ${selected.length}`, '3.4 MB/s', `بدء تجهيز وحفظ ${selected.length} فيديو في السحابة...`);
-
-      // 1. الحفظ في Firebase Firestore
-      let firestoreCount = 0;
-      let firestoreErr = null;
-      if (db) {
-        try {
-          updateDriveProgress(2, 45, `10 / ${selected.length}`, '4.2 MB/s', 'توزيع الفيديوهات على أقسام الكاروسيل والأفلام...');
-          const batchSize = 400;
-          for (let i = 0; i < selected.length; i += batchSize) {
-            const chunk = selected.slice(i, i + batchSize);
-            const batch = db.batch();
-            chunk.forEach(item => {
-              const docRef = db.collection(item.coll).doc('drv_' + item.fileId);
-              batch.set(docRef, {
-                title: item.title,
-                videoUrl: item.videoUrl,
-                thumbnail: item.thumbnail,
-                duration: item.duration,
-                genre: item.genre,
-                fileId: item.fileId,
-                source: 'Google Drive',
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-              }, { merge: true });
-            });
-            updateDriveProgress(3, 75, `${chunk.length} / ${selected.length}`, '5.0 MB/s', 'إرسال التحديثات إلى سحابة Firebase Firestore...');
-            await batch.commit();
-            firestoreCount += chunk.length;
-          }
-        } catch(fErr) {
-          console.warn('Firestore batch write notice:', fErr);
-          firestoreErr = fErr;
-        }
-      }
-
-      // 2. تحديث التخزين المحلي كنسخة احتياطية
-      updateDriveProgress(4, 95, `${selected.length} / ${selected.length}`, '5.5 MB/s', 'تحديث الذاكرة المحلية وتحديث الجداول...');
-      const sList = selected.filter(v => v.type === 'short');
-      const lList = selected.filter(v => v.type === 'long');
-      localStorage.setItem('portfolio_videos', JSON.stringify(selected));
-      localStorage.setItem('portfolio_shorts', JSON.stringify(sList));
-      localStorage.setItem('portfolio_longs', JSON.stringify(lList));
-
-      if (btn) btn.disabled = false;
-      if (btmBtn) btmBtn.disabled = false;
-
-      // تحديث الجداول في لوحة التحكم
-      if (typeof loadShorts === 'function') loadShorts();
-      if (typeof loadLongs === 'function') loadLongs();
-
-      const totalElapsed = ((performance.now() - startTime) / 1000).toFixed(1);
-      if (firestoreCount > 0) {
-        finishDriveProgress(true, `🎉 تم بنجاح حفظ ونشر ${selected.length} فيديو في السحابة خلال ${totalElapsed} ثانية!\n(${sList.length} Shorts + ${lList.length} Films)`);
-        toast(`تم حفظ ${selected.length} فيديو في Firebase بنجاح! ✓`);
-      } else {
-        finishDriveProgress(true, `تم حفظ ${selected.length} فيديو محلياً بنجاح في متصفحك!`);
-        toast(`تم حفظ ${selected.length} فيديو بنجاح! ✓`);
-      }
-    };
-
-    // أزرار تصدير كود GitHub (videos.js)
-    function getCurrentVideosExportList() {
-      const s = JSON.parse(localStorage.getItem('portfolio_shorts') || '[]');
-      const l = JSON.parse(localStorage.getItem('portfolio_longs') || '[]');
-      const all = JSON.parse(localStorage.getItem('portfolio_videos') || '[]');
-      
-      const shorts = s.length ? s : all.filter(v => v.type === 'short');
-      const longs = l.length ? l : all.filter(v => v.type === 'long');
-      return { shorts, longs };
-    }
-
-    const expBtn = document.getElementById('exportVideosJsBtn');
-    if (expBtn) {
-      expBtn.onclick = () => {
-        const { shorts, longs } = getCurrentVideosExportList();
-        const code = `/* ================= OMAR MOSTAFA - PORTFOLIO VIDEOS =================
-   Exported from Admin Panel on ${new Date().toISOString()}
-   Total Videos: ${shorts.length + longs.length} (${shorts.length} Shorts + ${longs.length} Films)
-   ========================================================================== */
-
-window.SHORTS = ${JSON.stringify(shorts, null, 2)};
-
-window.FILMS = ${JSON.stringify(longs, null, 2)};
-`;
-        const blob = new Blob([code], { type: 'text/javascript;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'videos.js';
-        a.click();
-        toast('تم تنزيل ملف videos.js بنجاح! يمكنك استبداله في مستودع GitHub ✓');
-      };
-    }
-
-    const dspExpBtn = document.getElementById('dspExportGithubBtn');
-    if (dspExpBtn && expBtn) {
-      dspExpBtn.onclick = expBtn.onclick;
-    }
-
-    const copyBtn = document.getElementById('copyVideosJsBtn');
-    if (copyBtn) {
-      copyBtn.onclick = () => {
-        const { shorts, longs } = getCurrentVideosExportList();
-        const code = `window.SHORTS = ${JSON.stringify(shorts, null, 2)};\n\nwindow.FILMS = ${JSON.stringify(longs, null, 2)};`;
-        navigator.clipboard.writeText(code).then(() => {
-          toast('تم نسخ كود الفيديوهات المحدث إلى الحافظة بنجاح! ✓');
-        });
-      };
-    }
-
-    const saveSelectedBtn = document.getElementById('saveSelectedBtn');
-    if (saveSelectedBtn) saveSelectedBtn.onclick = saveSelectedVideosAction;
-
-    const saveSelectedBtnBottom = document.getElementById('saveSelectedBtnBottom');
-    if (saveSelectedBtnBottom) saveSelectedBtnBottom.onclick = saveSelectedVideosAction;
-
-    // دالة مزامنة عامة تبقي portfolio_videos محدثة دائماً
-    window.syncToPortfolioVideos = function() {
-      try {
-        const s = JSON.parse(localStorage.getItem('portfolio_shorts') || '[]');
-        const l = JSON.parse(localStorage.getItem('portfolio_longs') || '[]');
-        const combined = [
-          ...s.map(v => ({ ...v, type: 'short' })),
-          ...l.map(v => ({ ...v, type: 'long' }))
-        ];
-        localStorage.setItem('portfolio_videos', JSON.stringify(combined));
-      } catch(e) {
-        console.warn('syncToPortfolioVideos error:', e);
-      }
-    };
-
-    // ربط كافة أزرار الحفظ في واجهة الموقع
-    const doGlobalSave = () => {
-      toast('جاري حفظ ونشر الفيديوهات في الموقع...');
-      syncToPortfolioVideos();
-      loadShorts();
-      loadLongs();
-      setTimeout(() => {
-        toast('تم حفظ ونشر كافة الفيديوهات في الموقع بنجاح! ✓');
-      }, 500);
-    };
-
-    const hSave = document.getElementById('headerSaveBtn');
-    if (hSave) hSave.onclick = doGlobalSave;
-    const sSave = document.getElementById('saveShortsTabBtn');
-    if (sSave) sSave.onclick = doGlobalSave;
-    const lSave = document.getElementById('saveLongsTabBtn');
-    if (lSave) lSave.onclick = doGlobalSave;
-
   </script>
-
-  <!-- Modal for Video Preview with Native Stream & Audio -->
-  <div id="drivePreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(6px);z-index:99999;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:var(--surface,#18181b);border:1px solid var(--line,#27272a);border-radius:14px;max-width:850px;width:100%;padding:22px;position:relative;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,0.7);direction:rtl;">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line,#27272a);padding-bottom:12px;">
-        <div>
-          <h3 id="modalVideoTitle" style="margin:0;font-size:17px;color:#fff;font-weight:700;">معاينة الفيديو</h3>
-          <span style="font-size:12px;color:#30a46c;font-weight:600;">🟢 بث مباشر MP4 فائق السرعة عبر CDN</span>
-        </div>
-        <button type="button" onclick="closeDrivePreviewModal()" class="btn secondary" style="padding:6px 14px;font-size:14px;cursor:pointer;">✕ إغلاق النافذة</button>
-      </div>
-      <div id="modalVideoContainer" style="width:100%;height:460px;max-height:65vh;background:#000;border-radius:10px;overflow:hidden;position:relative;border:1px solid #27272a;">
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:4px;">
-        <span style="font-size:12px;color:var(--muted);">يعمل عبر Direct Range Requests مع تشغيل الصوت والصورة فوراً</span>
-        <a id="modalDirectLink" href="#" target="_blank" class="btn secondary" style="font-size:12px;text-decoration:none;">فتح في Google Drive ↗</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal for Live Drive Sync Progress & Speed Monitor -->
-  <div id="driveSyncProgressModal" style="display:none;position:fixed;inset:0;background:rgba(4,5,8,0.92);backdrop-filter:blur(8px);z-index:99999;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#13151b;border:1px solid var(--accent,#f2a541);border-radius:16px;max-width:680px;width:100%;padding:26px;position:relative;display:flex;flex-direction:column;gap:16px;box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);direction:rtl;color:#ece8e1;">
-      
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b2c32;padding-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:26px;">⚡</span>
-          <div>
-            <h3 id="dspTitle" style="margin:0;font-size:17px;color:#fff;font-weight:700;">جاري سحب ومعالجة الفيديوهات من Google Drive...</h3>
-            <span id="dspSubtitle" style="font-size:12px;color:#9b978f;">مزامنة مباشرة مع سحابة Firebase واختبار البث الفوري</span>
-          </div>
-        </div>
-        <button type="button" id="dspCloseBtn" onclick="closeDriveSyncProgressModal()" style="background:transparent;border:1px solid #2b2c32;color:#9b978f;border-radius:8px;padding:5px 12px;cursor:pointer;display:none;font-size:13px;">✕ إغلاق</button>
-      </div>
-
-      <!-- Live Telemetry Stats Grid -->
-      <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;">
-        <div style="background:#1c1e26;border:1px solid #2b2c32;border-radius:10px;padding:12px;text-align:center;">
-          <span style="font-size:11px;color:#9b978f;display:block;margin-bottom:4px;">سرعة النقل / المعالجة</span>
-          <b id="dspSpeed" style="font-size:18px;color:#f2a541;font-family:monospace;">-- MB/s</b>
-        </div>
-        <div style="background:#1c1e26;border:1px solid #2b2c32;border-radius:10px;padding:12px;text-align:center;">
-          <span style="font-size:11px;color:#9b978f;display:block;margin-bottom:4px;">الفيديوهات المنجزة</span>
-          <b id="dspCount" style="font-size:18px;color:#30a46c;font-family:monospace;">0 / 0</b>
-        </div>
-        <div style="background:#1c1e26;border:1px solid #2b2c32;border-radius:10px;padding:12px;text-align:center;">
-          <span style="font-size:11px;color:#9b978f;display:block;margin-bottom:4px;">النسبة المئوية</span>
-          <b id="dspPercent" style="font-size:18px;color:#60a5fa;font-family:monospace;">0%</b>
-        </div>
-      </div>
-
-      <!-- Animated Progress Bar -->
-      <div style="background:#1c1e26;border-radius:999px;height:14px;overflow:hidden;position:relative;border:1px solid #2b2c32;">
-        <div id="dspProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg, #f2a541, #30a46c);border-radius:999px;transition:width 0.2s ease;"></div>
-      </div>
-
-      <!-- Step Checklist -->
-      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;background:#181a22;padding:12px 14px;border-radius:10px;border:1px solid #2b2c32;">
-        <div id="dspStep1" style="display:flex;align-items:center;gap:8px;color:#9b978f;">
-          <span class="step-icon">⏳</span> <span>1. الاتصال بسيرفرات Google Drive وفحص الصلاحيات العامة (Public)</span>
-        </div>
-        <div id="dspStep2" style="display:flex;align-items:center;gap:8px;color:#9b978f;">
-          <span class="step-icon">⏳</span> <span>2. استخراج معرفات الفيديوهات وتوليد كروت المعاينة والصور المصغرة</span>
-        </div>
-        <div id="dspStep3" style="display:flex;align-items:center;gap:8px;color:#9b978f;">
-          <span class="step-icon">⏳</span> <span>3. التحقق من صلاحية البث المباشر (Direct MP4 Stream Health Check)</span>
-        </div>
-        <div id="dspStep4" style="display:flex;align-items:center;gap:8px;color:#9b978f;">
-          <span class="step-icon">⏳</span> <span>4. الرفع والحفظ في سحابة Firebase Firestore والموقع الحي</span>
-        </div>
-      </div>
-
-      <!-- Terminal / Event Log -->
-      <div style="background:#0c0d11;border:1px solid #2b2c32;border-radius:8px;padding:12px;font-family:monospace;font-size:12px;max-height:120px;overflow-y:auto;direction:ltr;text-align:left;color:#34d399;" id="dspLogs">
-        > النظام جاهز لبدء السحب والمزامنة...
-      </div>
-
-      <!-- Actions on Finish -->
-      <div id="dspActions" style="display:none;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid #2b2c32;padding-top:14px;">
-        <a href="index.html" target="_blank" id="dspViewSiteBtn" class="btn" style="background:#30a46c;color:#fff;text-decoration:none;font-weight:bold;">🌐 معاينة الموقع الحي الآن ↗</a>
-        <button type="button" id="dspExportGithubBtn" class="btn secondary" style="font-size:13px;">📥 تنزيل كود GitHub (videos.js)</button>
-        <button type="button" onclick="closeDriveSyncProgressModal()" class="btn secondary">إغلاق</button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- مودال توجيه وتصحيح قواعد أمان فايربيس -->
-  <div id="firestoreRulesModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#18181b;border:1px solid #f59e0b;border-radius:12px;max-width:560px;width:100%;padding:24px;color:#fff;direction:rtl;box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
-      <h3 style="margin-top:0;color:#f59e0b;display:flex;align-items:center;gap:8px;font-size:18px;">
-        ⚠️ مطلوب تفعيل صلاحيات الكتابة في Firebase
-      </h3>
-      <p style="font-size:14px;line-height:1.6;color:#e4e4e7;margin-bottom:12px;">
-        رسالة <b>(Missing or insufficient permissions)</b> تعني أن قواعد الأمان في Firebase Console الحالية تمنع الكتابة لغير المسجلين.<br>
-        <span style="color:#34d399;font-weight:600;">✓ لا تقلق: تم حفظ الفيديوهات الـ 46 محلياً في متصفحك وتعمل الآن بالموقع!</span><br>
-        ولنشرها في السحابة لتظهر لجميع زوار الموقع من أي جهاز، نفّذ الخطوتين التاليتين (تستغرق 30 ثانية):
-      </p>
-      <ol style="font-size:13px;line-height:1.8;color:#d4d4d8;padding-right:20px;margin-bottom:12px;">
-        <li>افتح تبويب القواعد: <a href="https://console.firebase.google.com/project/portfolio-35032/firestore/rules" target="_blank" style="color:#60a5fa;text-decoration:underline;font-weight:bold;">Firebase Console Firestore Rules ↗</a></li>
-        <li>انسخ الكود التالي واستبدل الكود الموجود به واضغط <b>Publish (نشر)</b>:</li>
-      </ol>
-      <div style="position:relative;margin:12px 0;">
-        <pre id="rulesCodeBlock" style="background:#09090b;padding:14px;border-radius:6px;font-family:monospace;font-size:12px;color:#34d399;direction:ltr;text-align:left;overflow-x:auto;border:1px solid #27272a;">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
-        <button type="button" id="copyRulesCodeBtn" class="btn" style="position:absolute;top:8px;right:8px;font-size:11px;padding:5px 10px;background:#27272a;">نسخ الكود 📋</button>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;">
-        <a href="https://console.firebase.google.com/project/portfolio-35032/firestore/rules" target="_blank" class="btn" style="text-decoration:none;">🔗 فتح صفحة القواعد في Firebase</a>
-        <button type="button" id="closeRulesModalBtn" class="btn secondary">إغلاق ومعاينة الموقع</button>
-      </div>
-    </div>
-  </div>
-
 </body>
 </html>
